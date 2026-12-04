@@ -1,0 +1,25 @@
+{
+  "candidate_id": 3,
+  "mean_score": 21844.6218724239,
+  "sd_score": 14.0370026542923,
+  "n_runs": 4,
+  "eval_dirs": ["runs/dry_run/evals/iter_002", "runs/dry_run/evals/final_cand003_rep01", "runs/dry_run/evals/final_cand003_rep02", "runs/dry_run/evals/final_cand003_rep03"],
+  "starting_prompt_dirs": ["runs/dry_run/evals/calib_01", "runs/dry_run/evals/calib_02", "runs/dry_run/evals/calib_03", "runs/dry_run/evals/calib_04", "runs/dry_run/evals/calib_05"],
+  "finalists": [
+    {
+      "candidate_id": 3,
+      "mean_score": 21844.6218724239,
+      "n_runs": 4
+    },
+    {
+      "candidate_id": 4,
+      "mean_score": 21852.8547321053,
+      "n_runs": 4
+    },
+    {
+      "candidate_id": 6,
+      "mean_score": 21971.3177032331,
+      "n_runs": 4
+    }
+  ]
+}

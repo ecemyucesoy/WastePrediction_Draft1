@@ -66,7 +66,7 @@ model {
     p[d]     ~ beta(a_p[d],     b_p[d]);
     gamma[d] ~ beta(a_gamma[d], b_gamma[d]);
     omega[d] ~ beta(a_omega[d], b_omega[d]);
-    P0[d]    ~ lognormal(5, 2.5);
+    P0[d]    ~ lognormal(log(2000), 2);   // median 2000 SAM; 90% interval ~75-54,000
   }
 
   // Likelihood: variance derived from SIS process (affine in P_prev)

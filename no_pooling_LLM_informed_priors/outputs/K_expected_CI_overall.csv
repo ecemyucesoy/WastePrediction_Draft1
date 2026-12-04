@@ -1,0 +1,3 @@
+Model,District,mean,median,lower95,upper95
+chatgpt_pooled,OVERALL (SAM-weighted: total burden / total SAM - 1),2.6741688627885627,2.6728259537515573,2.419982494485464,2.9484207075382645
+chatgpt_pooled,OVERALL (simple mean of district K),2.429152511795698,2.429170299622905,2.3036016635205394,2.5516674707317497

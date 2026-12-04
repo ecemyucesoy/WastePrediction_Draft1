@@ -10,6 +10,9 @@
 #                      to one Beta per district and parameter (3 models)
 #   all_llms_pooled    prior = the three <llm>_pooled priors pooled again (equal weights, moment-
 #                      matched), i.e. one prior that combines all three LLMs (1 model)
+#   <llm>_pooled_h, all_llms_pooled_h   the same two poolings done HORIZONTALLY (averaging the quantile
+#                      functions instead of the distributions, then matched to one Beta; see
+#                      pool_priors_horizontal and HORIZONTAL_IDS) -- the alternative to the vertical pool above (4 models)
 # The hierarchical model with weakly informative priors lives in the sibling folder
 # hierarchical_weakly_informative_priors/. This script READS its cached fits (never
 # refits them) so that the comparison tables and maps in this folder include it.
@@ -161,7 +164,7 @@ LLM_NAMES      <- c("claude", "gemini", "chatgpt")
 # its cache file. Set TRAIN_EVAL <- FALSE to skip all of this; add model ids to TRAIN_EVAL_MODELS to include
 # them (each model is one refit per scheme).
 TRAIN_EVAL        <- TRUE
-TRAIN_EVAL_MODELS <- c(paste0(LLM_NAMES, "_pooled"), "all_llms_pooled")
+TRAIN_EVAL_MODELS <- c(paste0(LLM_NAMES, "_pooled"), "all_llms_pooled", paste0(LLM_NAMES, "_pooled_h"), "all_llms_pooled_h")
 
 
 POSITIVITY_FLOOR <- 1e-6   # matches Stan's <lower=1e-6> bound on a_p/b_p/...
@@ -331,6 +334,45 @@ pool_priors_moment_match <- function(prior_list, weights = NULL) {
   pooled
 }
 
+# ---- HORIZONTAL pooling (averaging quantiles; Vincentization) as the alternative to the above ----
+# The pooling above averages the runs' DISTRIBUTIONS (a linear opinion pool, "vertical averaging" of the cdfs).
+# The alternative averages their QUANTILE functions: Q(u) = sum_i w_i Q_i(u) ("horizontal averaging", Lichtendahl,
+# Grushka-Cockayne & Winkler 2013, Management Science 59(7)). Both pools have the same mean (the weighted mean of
+# the runs' means), but the horizontal pool is always sharper: it has the lower variance, because it does not add
+# the between-run disagreement on top of the within-run spread. Q is again a quantile function; to keep the Stan
+# model unchanged it is summarised by the Beta with the same mean and variance, computed here by numerical
+# integration over u:  mean = int Q(u) du,  var = int (Q(u) - mean)^2 du  (u = pnorm(z), z on a fine grid, which
+# resolves the tails).
+pool_priors_horizontal <- function(prior_list, weights = NULL) {
+  n <- length(prior_list)
+  w <- if (is.null(weights)) rep(1 / n, n) else weights / sum(weights)
+  z  <- seq(-8, 8, length.out = 3201)
+  u  <- pnorm(z)
+  wz <- dnorm(z) * (z[2] - z[1])          # integration weights: int g(u) du = sum_z g(pnorm(z)) dnorm(z) dz
+  wz <- wz / sum(wz)
+  pooled <- list()
+  for (dn in district_names) {
+    pooled[[dn]] <- list()
+    for (param in c("p", "gamma", "omega")) {
+      Q <- 0
+      for (i in seq_len(n)) Q <- Q + w[i] * qbeta(u, prior_list[[i]][[dn]][[param]]$a, prior_list[[i]][[dn]][[param]]$b)
+      m <- sum(wz * Q)
+      V <- sum(wz * (Q - m)^2)
+      k <- m * (1 - m) / V - 1
+      pooled[[dn]][[param]] <- list(a = max(m * k, POSITIVITY_FLOOR),
+                                    b = max((1 - m) * k, POSITIVITY_FLOOR))
+    }
+  }
+  pooled
+}
+
+# Horizontal-pooling models (set to character(0) to switch them off; remove ids to fit fewer):
+#   <llm>_pooled_h      horizontal pool of that LLM's 10 runs
+#   all_llms_pooled_h   horizontal pool of the three <llm>_pooled_h priors
+# They are additional models next to the vertical ones (same fits, tables and comparison, see
+# report_pooling_comparison()). Each id costs one full-data fit and one fit per CV scheme.
+HORIZONTAL_IDS <- c(paste0(LLM_NAMES, "_pooled_h"), "all_llms_pooled_h")
+
 # ---- Models shown in the main plots/maps: the hierarchical model and the pooled model of each LLM ----
 # (tables always cover every model: hierarchical, every LLM run, every pooled model)
 # ALL_LLM_ID = the pooled model of the three LLMs' pooled priors (moment-matched again, equal weights).
@@ -365,6 +407,11 @@ build_model_registry <- function() {
   }
   # one more model: the three LLMs' pooled priors pooled again (see load_llm_priors)
   rows[[length(rows) + 1]] <- tibble(model_id = ALL_LLM_ID, type = "all_llms_pooled", llm = NA_character_, run = NA_integer_)
+  # horizontal-pooling alternatives (see pool_priors_horizontal)
+  for (id in HORIZONTAL_IDS) {
+    rows[[length(rows) + 1]] <- tibble(model_id = id, type = "horizontal_pooled",
+                                       llm = if (id == "all_llms_pooled_h") NA_character_ else sub("_pooled_h$", "", id), run = NA_integer_)
+  }
   bind_rows(rows)
 }
 
@@ -434,6 +481,17 @@ load_llm_priors <- function() {
   priors[[ALL_LLM_ID]] <- pool_priors_moment_match(lapply(paste0(LLM_NAMES, "_pooled"), function(id) priors[[id]]))
   .write_prior_summary(priors[[ALL_LLM_ID]], "pooled_llms",
                        file.path(SENS_OUT_DIR, sprintf("prior_summary_%s.csv", ALL_LLM_ID)))
+  # Horizontal (quantile-averaging) pools: per LLM from its runs, then across the three LLMs
+  for (id in intersect(paste0(LLM_NAMES, "_pooled_h"), HORIZONTAL_IDS)) {
+    llm <- sub("_pooled_h$", "", id)
+    runs_llm <- priors[sprintf("%s_run%02d", llm, discover_prior_runs(llm))]
+    priors[[id]] <- pool_priors_horizontal(unname(runs_llm))
+    .write_prior_summary(priors[[id]], "pooled_runs_horizontal", file.path(SENS_OUT_DIR, sprintf("prior_summary_%s.csv", id)))
+  }
+  if ("all_llms_pooled_h" %in% HORIZONTAL_IDS) {
+    priors[["all_llms_pooled_h"]] <- pool_priors_horizontal(unname(priors[paste0(LLM_NAMES, "_pooled_h")]))
+    .write_prior_summary(priors[["all_llms_pooled_h"]], "pooled_llms_horizontal", file.path(SENS_OUT_DIR, "prior_summary_all_llms_pooled_h.csv"))
+  }
   priors
 }
 
@@ -519,6 +577,7 @@ get_stan_model <- function(model_id) {
     gamma_count = apply(post$gamma_count_out, 2, median),
     omega       = apply(post$omega,           2, median),   # fraction
     omega_count = apply(post$omega_count_out, 2, median),   # in counts
+    P0          = apply(post$P0,              2, median),   # initial latent SAM level (count scale)
     alpha_equiv = as.numeric(alpha_equiv)
   )
   if (is_base) {
@@ -532,9 +591,7 @@ get_stan_model <- function(model_id) {
       pivot_wider(names_from = Timepoint, values_from = all_of(col), names_prefix = prefix)
   }
   final_summary <- param_medians %>%
-    left_join(wide("burden_median", "burden_"),    by = "District") %>%
-    left_join(wide("burden_lower",  "burden_lo_"), by = "District") %>%
-    left_join(wide("burden_upper",  "burden_hi_"), by = "District")
+    left_join(wide("burden_median", "burden_"),    by = "District")   # medians only; intervals are in param_ci
 
   # --- posterior mean / median / 95% CI per district; duration = 1/p draw by draw (months) ---
   q <- function(x, pr) apply(x, 2, quantile, pr)
@@ -549,8 +606,13 @@ get_stan_model <- function(model_id) {
     gamma_mean   = colMeans(post$gamma), gamma_median = apply(post$gamma, 2, median),
     gamma_lower  = q(post$gamma, 0.025), gamma_upper  = q(post$gamma, 0.975),
     omega_mean   = colMeans(post$omega), omega_median = apply(post$omega, 2, median),
-    omega_lower  = q(post$omega, 0.025), omega_upper  = q(post$omega, 0.975)
-  )
+    omega_lower  = q(post$omega, 0.025), omega_upper  = q(post$omega, 0.975),
+    P0_mean      = colMeans(post$P0),    P0_median    = apply(post$P0, 2, median),
+    P0_lower     = q(post$P0, 0.025),    P0_upper     = q(post$P0, 0.975)
+  ) %>%
+    # 95% burden interval per timepoint (burden is derived, so it sits with the other intervals)
+    left_join(wide("burden_lower", "burden_lo_"), by = "District") %>%
+    left_join(wide("burden_upper", "burden_hi_"), by = "District")
 
   # --- fit statistics. NOTE: PSIS-LOO assumes exchangeable observations, which an
   # autoregressive model violates, so ELPD is reported as an exploratory diagnostic;
@@ -574,7 +636,8 @@ get_stan_model <- function(model_id) {
     param_medians = param_medians, burden_summary = burden_summary,
     burden_expected = burden_expected, final_summary = final_summary, param_ci = param_ci,
     draws_thin = list(p = post$p[idx, , drop = FALSE], gamma = post$gamma[idx, , drop = FALSE],
-                      omega = post$omega[idx, , drop = FALSE], burden = burden_dm[idx, , drop = FALSE]),
+                      omega = post$omega[idx, , drop = FALSE], P0 = post$P0[idx, , drop = FALSE],
+                      burden = burden_dm[idx, , drop = FALSE]),
     rhat_df = st$rhat_df, hmc = st$hmc, fit_minutes = st$fit_minutes,
     trace_array = st$trace_array, fit_stats = fit_stats, loo = loo_obj
   )
@@ -761,6 +824,10 @@ fit_cv_model <- function(scheme, model_id) {
 #    in counts, so the largest districts matter doubly (bigger counts AND
 #    bigger weights). Read it next to the unweighted and relative scores
 #    rather than instead of them.
+#
+# 3) Population-DEFLATED errors (RMSE_per1000, MAD_per1000): the opposite choice to wRMSE. The error of each district
+#    is divided by its under-5 population (error per 1,000 children), so a small district's rate counts as much as
+#    Banadir's, and a miss is judged by how big it is relative to the district, not in raw cases.
 # ============================================================
 
 CV_REL_BENCHMARKS <- c(HistAverage = "HistAverage", Persistence = "Naive")
@@ -795,6 +862,11 @@ compute_cv_relative_scores <- function(all_df, pop_by_district, benchmarks = CV_
       n_districts      = n_distinct(District),
       RMSE             = sqrt(mean(SqError, na.rm = TRUE)),
       wRMSE_pop        = sqrt(weighted.mean(SqError, Pop, na.rm = TRUE)),
+      # population-DEFLATED errors: error per 1,000 under-5 children, i.e. (pred - obs) / Pop * 1000. Where wRMSE multiplies a
+      # district's weight by its population (large districts count more), these divide by it, so a district counts by its
+      # error RATE, not its size in cases. RMSE_per1000 = sqrt(mean(SE / Pop^2)) * 1000; MAD_per1000 = median(|error| / Pop) * 1000.
+      RMSE_per1000     = sqrt(mean(SqError / Pop^2, na.rm = TRUE)) * 1000,
+      MAD_per1000      = median(AbsError / Pop, na.rm = TRUE) * 1000,
       wMAPE_pop        = weighted.mean(MAPE, Pop, na.rm = TRUE),   # MAPE (%) weighted by under-5 reference population
       MAD              = median(AbsError, na.rm = TRUE),           # MEDIAN absolute error, median(|pred - obs|) (robust to a few huge misses); the mean version is MAE
       bias_pred_over_obs = sum(Predicted, na.rm = TRUE) / sum(Observed, na.rm = TRUE),  # < 1: predicts too low
@@ -1033,7 +1105,8 @@ print(outlier_summary_by_timepoint)
 # ============================================================
 message("Models: ", sum(MODEL_REGISTRY$type == "llm_run"), " LLM runs + ",
         sum(MODEL_REGISTRY$type == "llm_pooled"), " pooled + ",
-        sum(MODEL_REGISTRY$type == "all_llms_pooled"), " all-LLM pooled = ", nrow(MODEL_REGISTRY),
+        sum(MODEL_REGISTRY$type == "all_llms_pooled"), " all-LLM pooled + ",
+        sum(MODEL_REGISTRY$type == "horizontal_pooled"), " horizontal-pooling = ", nrow(MODEL_REGISTRY),
         if (HIER_AVAILABLE) " (+ the hierarchical model read from the sibling folder)" else "")
 
 FULL <- list()    # cached full-data results by model id
@@ -1041,6 +1114,26 @@ hier_full <- if (HIER_AVAILABLE) fit_full_model(HIER_ID) else NULL
 if (!is.null(hier_full)) FULL[[HIER_ID]] <- hier_full
 
 LLM_PRIORS <- load_llm_priors()     # one prior per JSON + pooled per LLM; summary CSVs in SENS_OUT_DIR
+
+# ---- Vertical vs horizontal pooling: how wide is the pooled prior? (priors only, no fits needed) ----
+# Per LLM (and across the LLMs) and parameter: the prior SD of the vertical pool and of the horizontal pool over
+# districts, and the ratio horizontal / vertical (< 1: the horizontal pool is sharper; the two have the same mean).
+if (length(HORIZONTAL_IDS) > 0) {
+  .beta_sd <- function(a, b) sqrt(a * b / ((a + b)^2 * (a + b + 1)))
+  width_cmp <- bind_rows(lapply(c(paste0(LLM_NAMES, "_pooled"), ALL_LLM_ID), function(vid) {
+    hid <- paste0(vid, "_h"); if (is.null(LLM_PRIORS[[hid]])) return(NULL)
+    bind_rows(lapply(c("p", "gamma", "omega"), function(param) {
+      v <- sapply(district_names, function(dn) LLM_PRIORS[[vid]][[dn]][[param]]); h <- sapply(district_names, function(dn) LLM_PRIORS[[hid]][[dn]][[param]])
+      mv <- unlist(v["a", ]) / (unlist(v["a", ]) + unlist(v["b", ])); mh <- unlist(h["a", ]) / (unlist(h["a", ]) + unlist(h["b", ]))
+      sv <- .beta_sd(unlist(v["a", ]), unlist(v["b", ])); sh <- .beta_sd(unlist(h["a", ]), unlist(h["b", ]))
+      tibble(pool = vid, parameter = param, median_sd_vertical = median(sv), median_sd_horizontal = median(sh),
+             median_sd_ratio_h_over_v = median(sh / sv), max_abs_mean_difference = max(abs(mv - mh)))
+    }))
+  }))
+  write_csv(width_cmp, file.path(SENS_OUT_DIR, "pooling_prior_width_vertical_vs_horizontal.csv"))
+  message("Saved: ", file.path(SENS_OUT_DIR, "pooling_prior_width_vertical_vs_horizontal.csv"))
+  print(as.data.frame(width_cmp %>% mutate(across(where(is.numeric), ~ signif(.x, 3)))))
+}
 
 llm_model_ids <- MODEL_REGISTRY$model_id
 for (id in llm_model_ids) {
@@ -1692,7 +1785,7 @@ run_train_eval <- function(scheme, res, all_df) {
     select(Model, Sample, RMSE, wRMSE_pop, MAD, MAE, MAPE_mean, wMAPE_pop, CRPS_mean, RelRMSE_geomean_vsPersistence, bias_pred_over_obs) %>%
     mutate(across(where(is.numeric), ~ round(.x, 3))) %>% arrange(Sample, RMSE)))
 
-  metrics <- c(RMSE = "RMSE", wRMSE = "wRMSE_pop", MAD = "MAD", MAE = "MAE", MAPE = "MAPE_mean", wMAPE = "wMAPE_pop",
+  metrics <- c(RMSE = "RMSE", wRMSE = "wRMSE_pop", `RMSE/1000 pop` = "RMSE_per1000", MAD = "MAD", `MAD/1000 pop` = "MAD_per1000", MAE = "MAE", MAPE = "MAPE_mean", wMAPE = "wMAPE_pop",
                CRPS = "CRPS_mean", geoP = "RelRMSE_geomean_vsPersistence", arithP = "RelRMSE_mean_vsPersistence",
                `geoP (MAD)` = "RelMAD_geomean_vsPersistence", `arithP (MAD)` = "RelMAD_mean_vsPersistence", `|bias-1|` = "abs_bias",
                RMSLE = "RMSLE", MALE = "MALE", MedALE = "MedALE", `|mean log err|` = "abs_logbias", `geoP (log)` = "RelRMSLE_geomean_vsPersistence")
@@ -1730,7 +1823,7 @@ run_train_eval <- function(scheme, res, all_df) {
 # Outputs: outputs/<TAG>_pooled_llm_by_point.csv           all metric values, per Sample x Model x Point
 #          outputs/<TAG>_pooled_llm_ranks_by_point.csv     rank of each LLM on each metric, per Sample x Point
 #          outputs/<TAG>_pooled_llm_average_rank.csv       average rank across the metrics (+ mean over the single points)
-POOLED_RANK_METRICS <- c(RMSE = "RMSE", wRMSE = "wRMSE_pop", MAE = "MAE", MAD = "MAD", MAPE = "MAPE_mean", wMAPE = "wMAPE_pop",
+POOLED_RANK_METRICS <- c(RMSE = "RMSE", wRMSE = "wRMSE_pop", `RMSE/1000 pop` = "RMSE_per1000", MAE = "MAE", MAD = "MAD", `MAD/1000 pop` = "MAD_per1000", MAPE = "MAPE_mean", wMAPE = "wMAPE_pop",
                          `|bias-1|` = "abs_bias", CRPS = "CRPS_mean", geoP = "RelRMSE_geomean_vsPersistence",
                          arithP = "RelRMSE_mean_vsPersistence",
                          # log-scale metrics (symmetric between over- and under-prediction)
@@ -1765,6 +1858,43 @@ report_pooled_llm_comparison <- function(scheme, res, all_df) {
   cat("\n", tag, ": average rank across", length(POOLED_RANK_METRICS), "metrics (1 = best)\n")
   print(as.data.frame(avg_all %>% mutate(across(where(is.numeric), ~ round(.x, 2)))), row.names = FALSE)
   invisible(avg_all)
+}
+
+# ---- Vertical vs horizontal pooling: the same metrics for each pair of models ----
+# Pairs: <llm>_pooled vs <llm>_pooled_h for each LLM, and all_llms_pooled vs all_llms_pooled_h. For every pair, sample
+# (in-sample / held-out) and point: all metrics, and the difference horizontal - vertical (< 0 = horizontal better,
+# except bias_pred_over_obs, where the distance from 1 matters).
+# Outputs: outputs/<TAG>_pooling_vertical_vs_horizontal.csv       all metrics, per Pool x Pooling x Sample x Point
+#          outputs/<TAG>_pooling_horizontal_minus_vertical.csv    the differences for the headline metrics
+report_pooling_comparison <- function(scheme, res, all_df) {
+  tag <- toupper(scheme)
+  pairs <- tibble(Pool = c(LLM_NAMES, "all_llms"),
+                  vertical = c(paste0(LLM_NAMES, "_pooled"), ALL_LLM_ID),
+                  horizontal = paste0(c(paste0(LLM_NAMES, "_pooled"), ALL_LLM_ID), "_h"))
+  pairs <- pairs %>% filter(vertical %in% all_df$Model, horizontal %in% all_df$Model)
+  if (nrow(pairs) == 0) { message(tag, ": no horizontal-pooling fits yet -- comparison skipped."); return(invisible(NULL)) }
+  ids <- c(pairs$vertical, pairs$horizontal)
+  parts <- list()
+  tr <- Filter(Negate(is.null), lapply(res[names(res) %in% ids], function(r) r$train_scores))
+  if (length(tr) > 0) parts$train <- .metric_table(bind_rows(bind_rows(tr), .train_benchmark_rows(scheme))) %>% filter(Model %in% ids) %>% mutate(Sample = "train (in-sample)")
+  parts$test <- .metric_table(all_df %>% filter(Model %in% c(ids, "Naive", "HistAverage"))) %>% filter(Model %in% ids) %>% mutate(Sample = "test (held-out)")
+  tab <- bind_rows(parts) %>%
+    left_join(bind_rows(pairs %>% transmute(Model = vertical, Pool, Pooling = "vertical"), pairs %>% transmute(Model = horizontal, Pool, Pooling = "horizontal")), by = "Model") %>%
+    relocate(Pool, Pooling, Sample, .before = Model) %>% arrange(Sample, Point, Pool, Pooling)
+  write_csv(tab, sprintf("outputs/%s_pooling_vertical_vs_horizontal.csv", tag))
+  keep <- c(RMSE = "RMSE", wRMSE = "wRMSE_pop", `RMSE/1000 pop` = "RMSE_per1000", MAE = "MAE", MAD = "MAD", `MAD/1000 pop` = "MAD_per1000", MAPE = "MAPE_mean", CRPS = "CRPS_mean", bias = "bias_pred_over_obs",
+            geoP = "RelRMSE_geomean_vsPersistence", RMSLE = "RMSLE", MALE = "MALE", MedALE = "MedALE")
+  d <- tab %>% select(Pool, Pooling, Sample, Point, all_of(unname(keep))) %>%
+    tidyr::pivot_longer(all_of(unname(keep)), names_to = "col", values_to = "v") %>%
+    mutate(Metric = names(keep)[match(col, keep)]) %>% select(-col) %>%
+    tidyr::pivot_wider(names_from = Pooling, values_from = v) %>%
+    mutate(horizontal_minus_vertical = horizontal - vertical) %>%
+    arrange(Sample, Point, Pool, match(Metric, names(keep)))
+  write_csv(d, sprintf("outputs/%s_pooling_horizontal_minus_vertical.csv", tag))
+  message("Saved: outputs/", tag, "_pooling_vertical_vs_horizontal.csv and _pooling_horizontal_minus_vertical.csv")
+  print(as.data.frame(d %>% filter(Sample == "test (held-out)", Point %in% c("8th", "9th"), Metric %in% c("RMSE", "CRPS", "MAD", "geoP", "RMSLE")) %>%
+    mutate(across(where(is.numeric), ~ round(.x, 3)))))
+  invisible(tab)
 }
 
 # ---- Every metric by district, one panel per measure, for each held-out point ----
@@ -1909,6 +2039,9 @@ run_cv_section <- function(scheme) {
   # --- Pooled LLMs: every metric by point (in-sample and held-out) and the average rank across metrics ---
   report_pooled_llm_comparison(scheme, res, all_df)
 
+  # --- Vertical vs horizontal pooling of the priors (needs the *_pooled_h fits) ---
+  report_pooling_comparison(scheme, res, all_df)
+
   # --- Every metric by district, one panel per measure, for each held-out point ---
   plot_measures_by_district(scheme, all_df)
 
@@ -1981,6 +2114,7 @@ run_cv_section <- function(scheme) {
   ov <- summary_df %>%
     filter(Point == "All", !(Model %in% c("Naive", "HistAverage"))) %>%
     mutate(Group  = case_when(Model == "hierarchical" ~ "hierarchical", Model == ALL_LLM_ID ~ "All 3 LLMs",
+                              grepl("_pooled_h$", Model) ~ "horizontal pool",
                               grepl("claude", Model) ~ "Claude",
                               grepl("gemini", Model) ~ "Gemini", TRUE ~ "ChatGPT"),
            Pooled = grepl("pooled", Model)) %>%

@@ -239,6 +239,7 @@ get_stan_model <- function(model_id) {
     gamma_count = apply(post$gamma_count_out, 2, median),
     omega       = apply(post$omega,           2, median),   # fraction
     omega_count = apply(post$omega_count_out, 2, median),   # in counts
+    P0          = apply(post$P0,              2, median),   # initial latent SAM level (count scale)
     alpha_equiv = as.numeric(alpha_equiv)
   )
   if (is_base) {
@@ -252,9 +253,7 @@ get_stan_model <- function(model_id) {
       pivot_wider(names_from = Timepoint, values_from = all_of(col), names_prefix = prefix)
   }
   final_summary <- param_medians %>%
-    left_join(wide("burden_median", "burden_"),    by = "District") %>%
-    left_join(wide("burden_lower",  "burden_lo_"), by = "District") %>%
-    left_join(wide("burden_upper",  "burden_hi_"), by = "District")
+    left_join(wide("burden_median", "burden_"),    by = "District")   # medians only; intervals are in param_ci
 
   # --- posterior mean / median / 95% CI per district; duration = 1/p draw by draw (months) ---
   q <- function(x, pr) apply(x, 2, quantile, pr)
@@ -269,8 +268,13 @@ get_stan_model <- function(model_id) {
     gamma_mean   = colMeans(post$gamma), gamma_median = apply(post$gamma, 2, median),
     gamma_lower  = q(post$gamma, 0.025), gamma_upper  = q(post$gamma, 0.975),
     omega_mean   = colMeans(post$omega), omega_median = apply(post$omega, 2, median),
-    omega_lower  = q(post$omega, 0.025), omega_upper  = q(post$omega, 0.975)
-  )
+    omega_lower  = q(post$omega, 0.025), omega_upper  = q(post$omega, 0.975),
+    P0_mean      = colMeans(post$P0),    P0_median    = apply(post$P0, 2, median),
+    P0_lower     = q(post$P0, 0.025),    P0_upper     = q(post$P0, 0.975)
+  ) %>%
+    # 95% burden interval per timepoint (burden is derived, so it sits with the other intervals)
+    left_join(wide("burden_lower", "burden_lo_"), by = "District") %>%
+    left_join(wide("burden_upper", "burden_hi_"), by = "District")
 
   # --- fit statistics. NOTE: PSIS-LOO assumes exchangeable observations, which an
   # autoregressive model violates, so ELPD is reported as an exploratory diagnostic;
@@ -294,7 +298,8 @@ get_stan_model <- function(model_id) {
     param_medians = param_medians, burden_summary = burden_summary,
     burden_expected = burden_expected, final_summary = final_summary, param_ci = param_ci,
     draws_thin = list(p = post$p[idx, , drop = FALSE], gamma = post$gamma[idx, , drop = FALSE],
-                      omega = post$omega[idx, , drop = FALSE], burden = burden_dm[idx, , drop = FALSE]),
+                      omega = post$omega[idx, , drop = FALSE], P0 = post$P0[idx, , drop = FALSE],
+                      burden = burden_dm[idx, , drop = FALSE]),
     rhat_df = st$rhat_df, hmc = st$hmc, fit_minutes = st$fit_minutes,
     trace_array = st$trace_array, fit_stats = fit_stats, loo = loo_obj
   )
@@ -1294,7 +1299,8 @@ fit_daily_model <- function() {
     gamma_count          = apply(posterior_daily$gamma_count_out,      2, median),
     omega                = apply(posterior_daily$omega,                2, median),   # fraction
     omega_count          = apply(posterior_daily$omega_count_out,      2, median),   # in counts
-    alpha_equiv          = as.numeric(alpha_equiv_daily),
+    P0                   = apply(posterior_daily$P0,                   2, median),   # initial latent SAM level
+    alpha_equiv         = as.numeric(alpha_equiv_daily),
     mean_duration        = apply(posterior_daily$mean_duration,        2, median),   # 1/p in days
     mean_duration_months = apply(posterior_daily$mean_duration_months, 2, median),   # 1/p in months
     kappa_p              = median(posterior_daily$kappa_p),
