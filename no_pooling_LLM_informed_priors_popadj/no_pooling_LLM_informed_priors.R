@@ -1093,7 +1093,42 @@ N <- nrow(df_model); D <- length(district_names)
 stopifnot(length(unique(df_model$district_id)) == D)
 write_csv(df_model %>% select(District, Year, Month, Timepoint, Pop_U5, Pop_U5_ref, SAM_burden_file = SAM_raw, rate, rate_used, P),
           "outputs/model_input_data.csv")
-source("data_checks.R")   # verification of the data step; stops before any fit if a check fails
+# ---- verification of the data step: stops before any fit if a check fails ----
+local({
+  cat("\n================ DATA CHECKS (pop_ref =", pop_ref, ") ================\n")
+  fails <- character(0)
+  check <- function(label, got, want, tol) {
+    ok <- length(got) == length(want) && all(abs(got - want) <= tol)
+    cat(sprintf("%s %s\n   got:      %s\n   expected: %s\n", if (ok) "PASS" else "FAIL", label,
+                paste(format(got, big.mark = ",", trim = TRUE), collapse = "; "), paste(format(want, big.mark = ",", trim = TRUE), collapse = "; ")))
+    if (!ok) fails <<- c(fails, label)
+  }
+  obs <- !is.na(df_model$rate)
+  check("observed rows", sum(obs), 663, 0)
+  check("mean of r_dt over observed rows", round(mean(df_model$rate[obs]), 4), 0.0247, 0.00005)
+  check("sum of U_ref over districts", round(sum(pop_u5_ref)), if (pop_ref == "jul2021") 3147435 else 2465505, 1)
+  nat <- df_model[obs, ] %>% group_by(Year, Month) %>% summarise(P = sum(P), burden_file = sum(SAM_raw), .groups = "drop")
+  bw  <- df_model[df_model$District == "Belet Weyne", ]; bw <- bw[order(bw$Year, bw$Month), ]
+  if (pop_ref == "jul2021") {
+    check("national sum of P_dt by round (observed rows)", round(nat$P),
+          c(106812, 59488, 86257, 68281, 88170, 82740, 72874, 73292, 82092), 1)
+    check("conventional benchmark Jul 2021 = 2.6 * sum(P) = FSNAU burden", round(SAM_BURDEN_FACTOR * nat$P[9]), 213440, 1)
+    check("Belet Weyne P_dt", round(bw$P), c(1842, 835, 2020, 1446, 3024, 1889, 1456, 886, 1162), 1)
+    check("Belet Weyne U_ref", round(bw$Pop_U5_ref[1]), 57552, 1)
+  } else {
+    cat("(the national / Belet Weyne / benchmark targets are defined for jul2021 only)\n")
+    cat("national sum of P_dt by round:", paste(format(round(nat$P), big.mark = ",", trim = TRUE), collapse = "; "), "\n")
+  }
+  # internal consistency: the rate is the same whatever population it is multiplied by
+  check("max |P / U_ref - SAM_file / (2.6 * U5)|", max(abs(df_model$P[obs] / df_model$Pop_U5_ref[obs] - df_model$SAM_raw[obs] / (2.6 * df_model$Pop_U5[obs]))), 0, 1e-12)
+  check("model input column SAM equals P", max(abs(df_model$SAM - df_model$P)), 0, 0)
+  fill_want <- ave(df_model$rate, df_model$District, FUN = function(v) mean(v, na.rm = TRUE))
+  check("filled-in rows use the district's mean observed rate", max(abs(df_model$P[!obs] / df_model$Pop_U5_ref[!obs] - fill_want[!obs])), 0, 1e-12)
+  cat("\nfilled-in rows (no population, so no rate):\n")
+  print(as.data.frame(df_model[!obs, c("District", "Year", "Month", "SAM_raw", "rate_used", "P")]))
+  if (length(fails)) stop("DATA CHECKS FAILED: ", paste(fails, collapse = " | "))
+  cat("================ ALL CHECKS PASSED ================\n\n")
+})
 
 # ---- PLANNING burden: estimate on the reference population, report on each round's own population ----
 #   planning burden_dt = prevalent count_dt + 12 * gamma_d * U5_dt = burden on U_ref x (U5_dt / U_ref_d)
@@ -2995,3 +3030,345 @@ message("Saved: outputs/burden_comparison_total_by_timepoint.csv")
 # End of burden comparison
 # ============================================================
 }   # end if (maps_ready)
+
+
+# ============================================================
+# 9. EXPECTED K WITH 95% CREDIBLE INTERVALS
+# K = E[burden] / mean(prevalent cases) - 1 (compare with the conventional K = 1.6). Per district from the cached
+# posterior draws of the district-mean burden; overall = total burden / total prevalent cases - 1, and the simple
+# mean of the district Ks. No refitting.
+# Outputs: outputs/K_expected_CI_<model>.csv, outputs/K_expected_CI_overall.csv, plots/K_expected_map_binned_<model>.jpg
+# ============================================================
+K_CI_MODELS  <- "chatgpt_pooled"   # <-- EDIT HERE: e.g. c("chatgpt_pooled", "claude_pooled", "gemini_pooled", "all_llms_pooled")
+SHOW_CI_DOTS <- FALSE              # TRUE adds a dot per district for the width of the 95% interval
+
+local({
+  q    <- function(x, p) unname(quantile(x, p))
+  summ <- function(x) c(mean = mean(x), median = median(x), lower95 = q(x, 0.025), upper95 = q(x, 0.975))
+  sam_mean <- as.numeric(tapply(df_model$P, df_model$district_id, mean))   # mean PREVALENT cases
+  all_overall <- list()
+  for (id in K_CI_MODELS) {
+    rds <- file.path(CACHE_DIR, "full", paste0(id, ".rds"))
+    if (!file.exists(rds)) { message("K intervals: no full-data fit for ", id, " -- skipped."); next }
+    f <- readRDS(rds)
+    B <- f$draws_thin$burden                        # draws x districts: district-mean burden
+    stopifnot(ncol(B) == length(district_names))
+    Kd <- sweep(B, 2, sam_mean, "/") - 1
+    dist_tab <- bind_rows(lapply(seq_along(district_names), function(j)
+      tibble::as_tibble_row(c(summ(Kd[, j]), SAM_mean = sam_mean[j], E_burden = mean(B[, j]))) %>%
+        mutate(District = district_names[j], .before = 1)))
+    overall <- bind_rows(
+      tibble::as_tibble_row(summ(rowSums(B) / sum(sam_mean) - 1)) %>%
+        mutate(District = "OVERALL (SAM-weighted: total burden / total SAM - 1)", .before = 1),
+      tibble::as_tibble_row(summ(rowMeans(Kd))) %>% mutate(District = "OVERALL (simple mean of district K)", .before = 1))
+    # consistency check against the point estimate used by the K maps above
+    chk <- f$burden_expected$burden_expected / sam_mean - 1
+    stopifnot(isTRUE(all.equal(unname(chk), unname(dist_tab$mean), tolerance = 0.01)))
+    write_csv(bind_rows(overall, dist_tab) %>% mutate(Model = id, n_draws = nrow(B), .before = 1),
+              paste0("outputs/K_expected_CI_", id, ".csv"))
+    all_overall[[id]] <- overall %>% mutate(Model = id, .before = 1)
+
+    if (!maps_ready) next
+    # binned map: K bins 0.25 wide; only the bins that occur are shown
+    k_step <- 0.25
+    k_bin_breaks <- c(seq(0, 5, by = k_step), Inf)
+    k_bin_labels <- c(paste0(sprintf("%.2f", seq(0, 5 - k_step, by = k_step)), "–", sprintf("%.2f", seq(k_step, 5, by = k_step))), ">=5")
+    k <- dist_tab %>%
+      mutate(ci_width = upper95 - lower95,
+             K_bin = factor(cut(mean, k_bin_breaks, labels = k_bin_labels, right = FALSE, include.lowest = TRUE), levels = k_bin_labels),
+             Shapefile_District_Name = unname(district_name_mapping[District]))
+    w_breaks <- c(0, 1.5, 2.0, 2.5, Inf)
+    w_ends   <- c(floor(min(k$ci_width) * 100) / 100, w_breaks[2:4], ceiling(max(k$ci_width) * 100) / 100)
+    w_labels <- sprintf("(%.2f – %.2f)", head(w_ends, -1), tail(w_ends, -1))
+    k$W_bin  <- factor(cut(k$ci_width, w_breaks, labels = w_labels, right = FALSE), levels = w_labels)
+    k_used   <- levels(droplevels(k$K_bin))
+    k_cols   <- setNames(rev(grDevices::hcl.colors(length(k_used) + 1, "YlGn"))[-1], k_used)
+    sam_avg  <- mean(k$SAM_mean)
+    k_note   <- sprintf("One K bin (%.2f) = %.2f x mean prevalent SAM cases = extra children in the annual burden: about %s for the average district (mean prevalent SAM cases %s); %s to %s across districts.",
+                        k_step, k_step, format(round(k_step * sam_avg, -1), big.mark = ","), format(round(sam_avg), big.mark = ","),
+                        format(round(k_step * min(k$SAM_mean), -1), big.mark = ","), format(round(k_step * max(k$SAM_mean), -2), big.mark = ","))
+    shp   <- sf::st_read(SHAPEFILE_PATH, quiet = TRUE) %>% rename(Shapefile_District_Name = NAME_2)
+    map_k <- shp %>% inner_join(k, by = "Shapefile_District_Name")
+    p <- ggplot() +
+      geom_sf(data = map_k, aes(fill = K_bin), colour = "black", linewidth = 0.1) +
+      scale_fill_manual(name = "K (expected)", values = k_cols, limits = k_used, breaks = k_used, na.value = "grey80") +
+      theme_minimal() +
+      theme(axis.text = element_blank(), axis.ticks = element_blank(), axis.title = element_blank(), panel.grid = element_blank(),
+            plot.caption = element_text(hjust = 0, size = 9), plot.caption.position = "plot")
+    if (SHOW_CI_DOTS) {
+      dots <- suppressWarnings(sf::st_point_on_surface(map_k))
+      p <- p + geom_sf(data = dots, colour = "black", size = 2.9, shape = 19) +
+        geom_sf(data = dots, aes(colour = W_bin), size = 2.1, shape = 19) +
+        scale_colour_manual(name = "Width of the\n95% CI of K", values = setNames(c("#2e9e4f", "#f2d12e", "#f28c28", "#d7301f"), w_labels),
+                            limits = w_labels, drop = FALSE) +
+        guides(fill = guide_legend(order = 1), colour = guide_legend(order = 2, override.aes = list(size = 3))) +
+        labs(title = "Expected K per district and the width of its 95% credible interval",
+             subtitle = "Fill = expected K; dot = width of the 95% CI (upper - lower)", caption = paste(strwrap(k_note, 120), collapse = "\n"))
+    } else {
+      p <- p + labs(title = "Expected K per district", caption = paste(strwrap(k_note, 120), collapse = "\n"))
+    }
+    ggsave(paste0("plots/", if (SHOW_CI_DOTS) "K_expected_CI_map_" else "K_expected_map_binned_", id, ".jpg"), p, width = 10, height = 8, dpi = 300)
+  }
+  if (length(all_overall)) {
+    write_csv(bind_rows(all_overall), "outputs/K_expected_CI_overall.csv")
+    print(as.data.frame(bind_rows(all_overall) %>% mutate(across(where(is.numeric), ~ round(.x, 3)))), row.names = FALSE)
+  }
+})
+
+# ============================================================
+# 10. IN-SAMPLE AND HELD-OUT TABLES
+# Outputs: outputs/in_and_out_of_sample_metrics.csv  (every model, round, "All" pooled and "Mean of rounds")
+#          outputs/summary_<LLO2|LLO3>.csv           (pooled scores and win counts)
+#          outputs/by_point_<LLO2|LLO3>.csv          (each round and the round averages)
+# A "win" = best value of one of the four per-1000 / relative measures in one round; ties share the win.
+# CRPS of a point forecast (Naive, HistAverage) = its absolute error.
+# ============================================================
+local({
+  ROUNDS <- c("Jul 2017", "Jan 2018", "Jul 2018", "Jan 2019", "Jul 2019", "Jan 2020", "Jul 2020", "Jan 2021", "Jul 2021")
+  tagged <- function(stem) paste0("outputs/", stem, "__", pop_ref, ".csv")
+  pop    <- setNames(as.numeric(pop_u5_ref), district_names)
+  gm     <- function(v) { v <- v[is.finite(v) & v > 0]; if (length(v)) exp(mean(log(v))) else NA_real_ }
+
+  metrics <- function(df, scheme, sample) {
+    df <- df %>% filter(!District %in% EXCLUDE_DISTRICTS) %>%
+      mutate(Point = as.character(Point), CRPSx = ifelse(Model %in% c("Naive", "HistAverage"), AbsError, CRPS))
+    base <- compute_cv_relative_scores(df, pop, list(HistAverage = "HistAverage", Persistence = "Naive"))$summary
+    long <- bind_rows(df, df %>% mutate(Point = "All"))
+    d <- long %>% group_by(Model, Point, District) %>% summarise(crps_d = mean(CRPSx), .groups = "drop")
+    naive <- d %>% filter(Model == "Naive") %>% select(Point, District, ref = crps_d)
+    crps <- long %>% group_by(Model, Point) %>% summarise(CRPS = mean(CRPSx), CRPS_per1000 = mean(CRPSx / pop[District]) * 1000, .groups = "drop") %>%
+      left_join(d %>% left_join(naive, by = c("Point", "District")) %>% group_by(Model, Point) %>%
+                  summarise(RelCRPS_vsNaive = gm(crps_d / ref), .groups = "drop"), by = c("Model", "Point"))
+    base %>% left_join(crps, by = c("Model", "Point")) %>%
+      transmute(Scheme = scheme, Sample = sample, Point, Model, n_districts,
+                RMSE, MAD, CRPS, RMSE_per1000, MAD_per1000, CRPS_per1000,
+                RelRMSE_vsNaive = RelRMSE_geomean_vsPersistence, RelMAD_vsNaive = RelMAD_geomean_vsPersistence, RelCRPS_vsNaive,
+                RelRMSE_vsHistAvg = RelRMSE_geomean_vsHistAverage, RelMAD_vsHistAvg = RelMAD_geomean_vsHistAverage)
+  }
+
+  schemes <- Filter(function(s) tolower(s) %in% RUN_SCHEMES && file.exists(tagged(paste0(s, "_train_all_models"))), c("LLO2", "LLO3"))
+  if (!length(schemes)) { message("In/held-out tables: no in-sample records -- skipped."); return(invisible(NULL)) }
+  out <- bind_rows(lapply(schemes, function(s) {
+    tr <- read.csv(tagged(paste0(s, "_train_all_models")))
+    te <- read.csv(tagged(paste0(s, "_CV_all_models_with_CRPS")))
+    # hierarchical in-sample records come from its own folder's cache
+    hf <- file.path(HIER_DIR, CACHE_DIR, tolower(s), "hierarchical.rds")
+    h  <- if (file.exists(hf)) readRDS(hf)$train_scores else NULL
+    if (is.null(h)) message(s, ": no hierarchical in-sample records (run the hierarchical script)") else
+      tr <- bind_rows(tr %>% filter(Model != "hierarchical"), as.data.frame(h))
+    keep <- c(unique(tr$Model), "hierarchical")
+    bind_rows(metrics(tr, s, "in-sample"), metrics(te %>% filter(Model %in% keep), s, "held-out"))
+  }))
+
+  # "All" = every district-round pooled; "Mean of rounds" = simple average of the per-round values
+  avg <- out %>% filter(Point != "All") %>% group_by(Scheme, Sample, Model) %>%
+    summarise(across(where(is.numeric), mean), .groups = "drop") %>% mutate(Point = "Mean of rounds")
+  ord <- c("t2", "t3", "t4", "t5", "t6", "t7", "7th", "8th", "9th", "Mean of rounds", "All")
+  out <- bind_rows(out, avg) %>%
+    mutate(Round = ifelse(grepl("^(t[0-9]|[0-9](th))$", Point), ROUNDS[suppressWarnings(as.integer(gsub("[^0-9]", "", Point)))], "")) %>%
+    relocate(Round, .after = Point) %>%
+    arrange(Scheme, factor(Sample, c("in-sample", "held-out")), factor(Point, ord), Model) %>%
+    mutate(across(c(RMSE, MAD, CRPS), ~ round(.x, 1)), across(c(starts_with("Rel"), ends_with("per1000")), ~ round(.x, 3)))
+  write_csv(out, "outputs/in_and_out_of_sample_metrics.csv", na = "")
+
+  MODELS <- c(Naive = "Naive", HistAverage = "Hist. Average", hierarchical = "Hierarchical", noninformative = "Uniform priors",
+              chatgpt_pooled = "ChatGPT", claude_pooled = "Claude", gemini_pooled = "Gemini", all_llms_pooled = "All-LLM")
+  SHORT  <- c(RMSE1000 = "RMSE_per1000", MAD1000 = "MAD_per1000", CRPS1000 = "CRPS_per1000", RelRMSE = "RelRMSE_vsNaive")
+  LONG   <- c("RMSE (cases)" = "RMSE", "MAD (cases)" = "MAD", "CRPS (cases)" = "CRPS", "RMSE per 1000" = "RMSE_per1000",
+              "MAD per 1000" = "MAD_per1000", "CRPS per 1000" = "CRPS_per1000", "Relative RMSE vs Naive" = "RelRMSE_vsNaive")
+  shown <- out %>% filter(Model %in% names(MODELS))
+
+  # ---- summary per scheme: pooled scores and win counts ----
+  a <- shown %>% rename(all_of(SHORT))
+  wins <- a %>% pivot_longer(all_of(names(SHORT)), names_to = "Metric", values_to = "value") %>%
+    filter(!Point %in% c("All", "Mean of rounds")) %>%
+    group_by(Scheme, Sample, Point, Metric) %>% mutate(win = (value == min(value)) / sum(value == min(value))) %>%
+    group_by(Scheme, Sample, Model) %>% summarise(wins = sum(win), of = n_distinct(paste(Point, Metric)), .groups = "drop")
+  for (s in schemes) {
+    tab <- a %>% filter(Scheme == s, Point == "All") %>% select(Sample, Model, RMSE, MAD, CRPS, all_of(names(SHORT))) %>%
+      left_join(wins %>% filter(Scheme == s) %>% select(Sample, Model, wins, of), by = c("Sample", "Model")) %>%
+      mutate(across(c(RMSE, MAD, CRPS), ~ round(.x, 1)), across(all_of(names(SHORT)), ~ round(.x, 2)), wins = round(wins, 1),
+             Sample = ifelse(Sample == "in-sample", "in", "out")) %>%
+      pivot_wider(names_from = Sample, values_from = c(RMSE, MAD, CRPS, all_of(names(SHORT)), wins, of), names_vary = "slowest") %>%
+      arrange(match(Model, names(MODELS))) %>% mutate(Model = MODELS[Model])
+    for (k in c("in", "out")) {                     # number of contests goes into the column name
+      total <- unique(na.omit(tab[[paste0("of_", k)]])); stopifnot(length(total) == 1)
+      names(tab)[names(tab) == paste0("wins_", k)] <- paste0("wins_", k, "_of_", total)
+      tab[[paste0("of_", k)]] <- NULL
+    }
+    write_csv(tab, paste0("outputs/summary_", s, ".csv"), na = "")
+  }
+
+  # ---- by point, with the round averages ----
+  b <- shown %>% filter(Point != "All") %>%
+    mutate(column = ifelse(Point == "Mean of rounds", paste0("MEAN ", Sample), paste0(Round, " (", Sample, ")"))) %>%
+    rename(all_of(LONG)) %>% pivot_longer(all_of(names(LONG)), names_to = "Measure", values_to = "value")
+  for (s in schemes) {
+    x <- b %>% filter(Scheme == s)
+    cols <- unlist(lapply(c("in-sample", "held-out"), function(k) {
+      r <- x %>% filter(Sample == k, Point != "Mean of rounds") %>% distinct(Point, column) %>% arrange(as.integer(gsub("[^0-9]", "", Point)))
+      c(r$column, paste0("MEAN ", k)) }))
+    w <- x %>% mutate(value = round(value, 2)) %>% select(Measure, Model, column, value) %>%
+      pivot_wider(names_from = column, values_from = value) %>%
+      arrange(match(Measure, names(LONG)), match(Model, names(MODELS))) %>%
+      mutate(Model = MODELS[Model]) %>% select(Measure, Model, all_of(cols))
+    write_csv(w, paste0("outputs/by_point_", s, ".csv"), na = "")
+  }
+  message("Saved: outputs/in_and_out_of_sample_metrics, summary_*, by_point_* (__", pop_ref, ")")
+})
+
+# ============================================================
+# 11. PRESENTATION FIGURES
+# (a) LLO-2, 8th and 9th point: one bar figure per point and measure (Naive, Hist. Average, Bayesian)
+# (b) burden maps for July 2021: K = 1.6 benchmark vs the Bayesian model (planning burden)
+# (c) incidence map with the five highest and five lowest incidence RATES pinned
+# ============================================================
+FIG_MODEL <- "chatgpt_pooled"   # <-- EDIT HERE: the model shown as "Bayesian" in these figures
+
+local({
+  ids    <- c("Naive", "HistAverage", FIG_MODEL)
+  labels <- setNames(c("Naive\n(B)", "Hist. Average\n(B)", "Bayesian"), ids)
+  cols   <- setNames(c("grey75", "grey88", "#1d4e7a"), ids)
+  tagged <- function(stem) paste0("outputs/", stem, "__", pop_ref, ".csv")
+
+  bar_fig <- function(pt, v, ylab, ref, digits) {
+    d <- tibble::tibble(id = factor(ids, levels = ids), value = v) %>%
+      mutate(ymin = pmin(ref, value), ymax = pmax(ref, value),
+             label = ifelse(is.na(value), "n/a", formatC(value, format = "f", digits = digits, big.mark = ",")),
+             lab_y = ifelse(is.na(value), ref, ymax))
+    lims <- if (ref == 1) c(0.6, max(1.4, max(v, na.rm = TRUE) + 0.2)) else c(0, 1.12 * max(v, na.rm = TRUE))
+    ggplot(d, aes(x = id)) +
+      geom_rect(aes(xmin = as.numeric(id) - 0.38, xmax = as.numeric(id) + 0.38, ymin = ymin, ymax = ymax, fill = id), na.rm = TRUE) +
+      { if (ref == 1) geom_hline(yintercept = 1, colour = "grey30", linewidth = 0.4) } +
+      geom_text(aes(y = lab_y + diff(lims) * 0.015, label = label), vjust = 0, size = 4.4, colour = "black") +
+      scale_x_discrete(labels = labels[ids]) +
+      scale_y_continuous(limits = lims, expand = expansion(mult = c(0, 0))) +
+      scale_fill_manual(values = cols, guide = "none") +
+      labs(x = paste0(pt, " point"), y = ylab) +
+      theme_classic(base_size = 13) +
+      theme(axis.title.x = element_text(face = "bold", size = 14, margin = margin(t = 10)),
+            axis.title.y = element_text(size = 13), axis.text = element_text(colour = "black"), axis.ticks.x = element_blank())
+  }
+  save_bar <- function(dir, name, p) ggplot2::ggsave(file.path(dir, name), p, width = 5, height = 4.6, dpi = 300, type = "cairo")
+
+  # ---- (a) cross-validation bars ----
+  if (file.exists(tagged("LLO2_CV_relative_scores"))) {
+    summ <- read.csv(tagged("LLO2_CV_summary_by_model"))
+    rel  <- read.csv(tagged("LLO2_CV_relative_scores"))
+    value <- function(tab, pt, col) { d <- tab[tab$Point == pt, ]; d[[col]][match(ids, d$Model)] }
+    d1 <- paste0("plots/presentation/LLO2_naive_histavg_bayesian_by_point__", pop_ref)
+    d2 <- paste0("plots/presentation/LLO2_naive_histavg_bayesian_per1000__", pop_ref)
+    dir.create(d1, showWarnings = FALSE, recursive = TRUE); dir.create(d2, showWarnings = FALSE, recursive = TRUE)
+    for (pt in c("8th", "9th")) {
+      save_bar(d1, sprintf("LLO2_%s_RMSE.png", pt),     bar_fig(pt, value(summ, pt, "RMSE"), "RMSE", 0, 0))
+      save_bar(d1, sprintf("LLO2_%s_Rel_RMSE.png", pt), bar_fig(pt, value(rel, pt, "RelRMSE_geomean_vsPersistence"), "Relative RMSE w.r.t. Naive", 1, 2))
+      save_bar(d1, sprintf("LLO2_%s_MAD.png", pt),      bar_fig(pt, value(summ, pt, "MAD"), "MAD", 0, 0))
+      save_bar(d1, sprintf("LLO2_%s_Rel_MAD.png", pt),  bar_fig(pt, value(rel, pt, "RelMAD_geomean_vsPersistence"), "Relative MAD w.r.t. Naive", 1, 2))
+      for (m in list(c("RMSE_per1000", "RMSE per 1,000"), c("MAD_per1000", "MAD per 1,000"))) {
+        v <- value(rel, pt, m[1])
+        save_bar(d2, sprintf("LLO2_%s_%s.png", pt, m[1]),     bar_fig(pt, v, paste(m[2], "children"), 0, 1))
+        save_bar(d2, sprintf("LLO2_%s_Rel_%s.png", pt, m[1]), bar_fig(pt, v / v[1], paste0("Relative ", m[2], " w.r.t. Naive"), 1, 2))
+      }
+    }
+    message("Saved: LLO2 by-point bar figures in plots/presentation/")
+  }
+
+  if (!maps_ready) return(invisible(NULL))
+  dir.create("plots/presentation", showWarnings = FALSE, recursive = TRUE)
+  shp <- sf::st_read(SHAPEFILE_PATH, quiet = TRUE) %>% rename(Shapefile_District_Name = NAME_2)
+  names_tab <- tibble::tibble(District = names(district_name_mapping), Shapefile_District_Name = unname(district_name_mapping))
+  blank_axes <- theme(axis.text = element_blank(), axis.ticks = element_blank(), axis.title = element_blank(), panel.grid = element_blank())
+
+  # ---- (b) burden maps, July 2021 ----
+  bayes_col <- paste0("llm_", FIG_MODEL)
+  w <- burden_compare_wide %>% filter(Timepoint == "2021-7")
+  if (nrow(w) && all(c("k1.6", bayes_col) %in% names(w))) {
+    breaks <- c(0, seq(5000, 50000, by = 5000), Inf)
+    bins   <- c("0-5k", "5k-10k", "10k-15k", "15k-20k", "20k-25k", "25k-30k", "30k-35k", "35k-40k", "40k-45k", "45k-50k", ">50k")
+    greens <- rev(grDevices::hcl.colors(length(bins), "YlGn"))
+    burden_fig <- function(col, file, show_legend) {
+      m <- shp %>% left_join(w %>% select(District, value = all_of(col)) %>% left_join(names_tab, by = "District"), by = "Shapefile_District_Name") %>%
+        filter(!is.na(value)) %>% mutate(bin = factor(cut(value, breaks = breaks, labels = bins, right = FALSE, include.lowest = TRUE), levels = bins))
+      p <- ggplot(m) + geom_sf(aes(fill = bin), colour = "black", linewidth = 0.25, show.legend = TRUE) +
+        scale_fill_manual(name = "Burden Range", values = setNames(greens, bins), limits = bins, breaks = bins, drop = FALSE) +
+        theme_minimal() + blank_axes
+      if (!show_legend) p <- p + theme(legend.title = element_text(colour = "white"), legend.text = element_text(colour = "white"),
+                                       legend.key = element_rect(fill = "white", colour = "white")) +
+        guides(fill = guide_legend(override.aes = list(fill = "white", colour = "white")))
+      ggsave(file, p, width = 7, height = 8, dpi = 300, type = "cairo")
+    }
+    burden_fig("k1.6", "plots/presentation/burden_map_2021-7_K1.6.png", FALSE)
+    burden_fig(bayes_col, paste0("plots/presentation/burden_map_2021-7_", FIG_MODEL, ".png"), TRUE)
+    message("July 2021 total burden: K=1.6 = ", round(sum(w[["k1.6"]])), "; ", FIG_MODEL, " = ", round(sum(w[[bayes_col]])))
+  }
+
+  # ---- (c) incidence map with pins ----
+  files <- c(file.path(HIER_DIR, "outputs", paste0("parameter_and_burden_summary_hierarchical__", pop_ref, ".csv")),
+             tagged(paste0("parameter_and_burden_summary_", LLM_NAMES, "_pooled")))
+  own <- tagged(paste0("parameter_and_burden_summary_", FIG_MODEL))
+  if (!file.exists(own)) return(invisible(NULL))
+  # one colour scale across models: the cap is the largest count after dropping each model's single largest district
+  cap <- max(unlist(lapply(c(files[file.exists(files)], own), function(f) { v <- read.csv(f)$gamma_count; v[-which.max(v)] })), na.rm = TRUE)
+  d <- read.csv(own)[, c("District", "gamma_count", "gamma")]
+  n_bins <- 8; step <- cap / n_bins
+  breaks <- c(seq(0, cap, by = step), Inf)
+  bins <- c(sapply(seq_len(n_bins), function(i) paste0(round((i - 1) * step / 1000, 1), "k–", round(i * step / 1000, 1), "k")), paste0(">", round(cap / 1000, 1), "k"))
+  m <- shp %>% left_join(names_tab %>% left_join(d, by = "District"), by = "Shapefile_District_Name") %>% filter(!is.na(gamma_count)) %>%
+    mutate(bin = factor(cut(gamma_count, breaks = breaks, labels = bins, right = FALSE, include.lowest = TRUE), levels = bins))
+  ranked <- d$District[order(-d$gamma)]
+  hi <- head(ranked, 5); lo <- tail(ranked, 5)
+  pins <- m %>% filter(District %in% c(hi, lo)) %>% mutate(group = ifelse(District %in% hi, "Highest", "Lowest"))
+  pts  <- suppressWarnings(sf::st_point_on_surface(pins))
+  pts  <- cbind(sf::st_drop_geometry(pts), sf::st_coordinates(pts))
+  p <- ggplot(m) +
+    geom_sf(aes(fill = bin), colour = "black", linewidth = 0.25, show.legend = TRUE) +
+    scale_fill_manual(name = "New cases\nper period", values = setNames(c(rev(grDevices::hcl.colors(n_bins, "YlGn")), "#FFD700"), bins),
+                      limits = bins, breaks = bins, drop = FALSE, na.value = "grey80") +
+    geom_point(data = pts, aes(X, Y, colour = group), shape = 19, size = 3.2, show.legend = FALSE) +
+    geom_point(data = pts, aes(X, Y), shape = 1, size = 3.2, colour = "white", stroke = 0.8) +
+    ggrepel::geom_text_repel(data = pts, aes(X, Y, label = District, colour = group), size = 3.6, fontface = "bold", box.padding = 0.7,
+                             point.padding = 0.3, min.segment.length = 0, segment.size = 0.4, max.overlaps = Inf, seed = 11,
+                             bg.color = "white", bg.r = 0.12, show.legend = FALSE) +
+    scale_colour_manual(values = c(Highest = "#d62728", Lowest = "#0f8a5f"), guide = "none") +
+    theme_minimal() + blank_axes
+  ggsave(paste0("plots/presentation/incidence_map_", FIG_MODEL, "_pins.png"), p, width = 10, height = 8, dpi = 300, type = "cairo")
+  message("Saved: July 2021 burden maps and incidence map in plots/presentation/")
+})
+
+# ============================================================
+# 12. REFERENCE-POPULATION COMPARISON (jul2021 vs pess)
+# Runs only once both specifications have been fitted. Expected: p and gamma essentially unchanged; burden
+# counts lower under "pess" because its under-five total is smaller.
+# Outputs: outputs/pop_ref_comparison_{parameters,parameters_by_district,burden_by_round}.csv
+# ============================================================
+local({
+  model_id <- "chatgpt_pooled"
+  rds <- file.path(paste0("cache_", c("jul2021", "pess")), "full", paste0(model_id, ".rds"))
+  inps <- file.path("outputs", paste0("model_input_data__", c("jul2021", "pess"), ".csv"))
+  if (!all(file.exists(c(rds, inps)))) { message("Reference-population comparison: needs both jul2021 and pess runs -- skipped."); return(invisible(NULL)) }
+  q <- function(x, p) unname(quantile(x, p))
+  one_spec <- function(i) {
+    f <- readRDS(rds[i]); inp <- read.csv(inps[i]); dn <- unique(inp$District)
+    P <- f$draws_thin$p; G <- f$draws_thin$gamma; W <- f$draws_thin$omega
+    stopifnot(ncol(P) == length(dn))
+    U <- inp$Pop_U5_ref[match(dn, inp$District)]
+    per_district <- tibble::tibble(District = dn, duration_months = apply(1 / P, 2, median), gamma = apply(G, 2, median), omega = apply(W, 2, median))
+    summ <- per_district %>% pivot_longer(-District, names_to = "quantity") %>% group_by(quantity) %>%
+      summarise(median = median(value), min = min(value), max = max(value), .groups = "drop")
+    incid <- as.vector(12 * G %*% U)               # per posterior draw
+    burden <- inp %>% arrange(Year, Month) %>% group_by(Year, Month, Timepoint) %>% summarise(sum_P = sum(P), .groups = "drop") %>%
+      rowwise() %>% mutate(burden_median = median(sum_P + incid), burden_lo95 = q(sum_P + incid, 0.025),
+                           burden_hi95 = q(sum_P + incid, 0.975), benchmark_K1.6 = 2.6 * sum_P) %>% ungroup()
+    list(summ = summ, burden = burden, per_district = per_district)
+  }
+  a <- one_spec(1); b <- one_spec(2); sfx <- c("_jul2021", "_pess")
+  params <- inner_join(a$summ, b$summ, by = "quantity", suffix = sfx) %>% mutate(ratio_median_jul2021_over_pess = median_jul2021 / median_pess)
+  by_d   <- inner_join(a$per_district, b$per_district, by = "District", suffix = sfx)
+  burden <- inner_join(a$burden, b$burden, by = c("Year", "Month", "Timepoint"), suffix = sfx) %>%
+    mutate(ratio_burden_jul2021_over_pess = burden_median_jul2021 / burden_median_pess,
+           ratio_benchmark_jul2021_over_pess = benchmark_K1.6_jul2021 / benchmark_K1.6_pess)
+  readr::write_csv(params, "outputs/pop_ref_comparison_parameters.csv")        # not tagged: it covers both specifications
+  readr::write_csv(by_d,   "outputs/pop_ref_comparison_parameters_by_district.csv")
+  readr::write_csv(burden, "outputs/pop_ref_comparison_burden_by_round.csv")
+  message("Saved: outputs/pop_ref_comparison_*.csv")
+})
