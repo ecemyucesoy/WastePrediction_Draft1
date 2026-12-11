@@ -1,0 +1,4 @@
+model_id,Model,scheme,fit_minutes,divergences,max_treedepth_hits,low_bfmi_chains,max_rhat,min_n_eff
+hierarchical,hierarchical,full,6.02,2,0,0,1.0032657415408668,856.9697687566593
+hierarchical,hierarchical,llo2,5.49,0,0,0,1.004723985790744,763.1773859716283
+hierarchical,hierarchical,llo3,5.19,3,0,0,1.0058180991356815,682.5178023752028

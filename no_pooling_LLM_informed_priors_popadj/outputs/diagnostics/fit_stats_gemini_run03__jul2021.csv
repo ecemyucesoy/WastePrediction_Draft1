@@ -1,0 +1,2 @@
+model_id,Model,scheme,n_draws,fit_minutes,divergences,max_treedepth_hits,low_bfmi_chains,max_rhat,min_n_eff,elpd_loo,se_elpd_loo,p_loo,n_pareto_k_bad,elpd_note
+gemini_run03,gemini_run03,full,20000,8.94,6,0,0,1.0031301033994053,1324.3949987925516,-4575.793948053191,29.791377171660553,160.19707952909087,55,exploratory only: LOO assumes exchangeable data (not true for this AR model)

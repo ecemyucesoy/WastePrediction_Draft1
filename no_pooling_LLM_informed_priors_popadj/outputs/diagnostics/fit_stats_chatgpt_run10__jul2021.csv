@@ -1,0 +1,2 @@
+model_id,Model,scheme,n_draws,fit_minutes,divergences,max_treedepth_hits,low_bfmi_chains,max_rhat,min_n_eff,elpd_loo,se_elpd_loo,p_loo,n_pareto_k_bad,elpd_note
+chatgpt_run10,chatgpt_run10,full,20000,6.96,0,0,0,1.000760125798203,4465.288106761904,-4645.0364459700295,25.204674304202992,98.42615395459306,44,exploratory only: LOO assumes exchangeable data (not true for this AR model)

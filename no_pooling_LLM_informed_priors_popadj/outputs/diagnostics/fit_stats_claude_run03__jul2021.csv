@@ -1,0 +1,2 @@
+model_id,Model,scheme,n_draws,fit_minutes,divergences,max_treedepth_hits,low_bfmi_chains,max_rhat,min_n_eff,elpd_loo,se_elpd_loo,p_loo,n_pareto_k_bad,elpd_note
+claude_run03,claude_run03,full,20000,5.77,0,0,0,1.0015066183583599,2327.5103963681645,-4559.44587648756,34.8739313530946,202.6284154751967,76,exploratory only: LOO assumes exchangeable data (not true for this AR model)
