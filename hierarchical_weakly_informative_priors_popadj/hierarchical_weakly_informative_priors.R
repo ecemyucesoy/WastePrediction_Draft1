@@ -341,7 +341,17 @@ fit_full_model <- function(model_id) {
 write_full_outputs <- function(model_id, full) {
   lab <- model_label(model_id)
   out_summary <- paste0("outputs/parameter_and_burden_summary_", lab, ".csv")
-  write_csv(full$final_summary, out_summary)
+  # Burden medians per round, two versions (see PLANNING / to_planning in the data step):
+  #   burden_refpop_<t>   = P_t + 12 * gamma * U_ref            (fixed reference population; for trends)
+  #   burden_planning_<t> = (SAM_t / 2.6) + 12 * gamma * U5_t   (each round's own population; the figure to report)
+  # The planning factor U5_t / U_ref is fixed per row, so the planning median is the reference median x that factor.
+  plan_wide <- to_planning(full$burden_summary) %>%
+    select(District, Timepoint, burden_median) %>%
+    pivot_wider(names_from = Timepoint, values_from = burden_median, names_prefix = "burden_planning_")
+  summary_out <- full$final_summary %>%
+    rename_with(~ sub("^burden_", "burden_refpop_", .x), matches("^burden_[0-9]")) %>%
+    left_join(plan_wide, by = "District")
+  write_csv(summary_out, out_summary)
   write_csv(full$rhat_df,       file.path(DIAG_DIR, paste0("rhat_and_ess_", lab, ".csv")))
   write_csv(full$fit_stats,     file.path(DIAG_DIR, paste0("fit_stats_", lab, ".csv")))
   message("Saved: ", out_summary, "; ", DIAG_DIR, "/rhat_and_ess_", lab, ".csv, fit_stats_", lab, ".csv")
@@ -672,6 +682,24 @@ stopifnot(length(unique(df_model$district_id)) == D)
 write_csv(df_model %>% select(District, Year, Month, Timepoint, Pop_U5, Pop_U5_ref, SAM_burden_file = SAM_raw, rate, rate_used, P),
           "outputs/model_input_data.csv")
 source("data_checks.R")   # verification of the data step; stops before any fit if a check fails
+
+# ---- PLANNING burden: estimate on the reference population, report on each round's own population ----
+#   planning burden_dt = prevalent count_dt + 12 * gamma_d * U5_dt = burden on U_ref x (U5_dt / U_ref_d)
+# Used for the reported burden only (not for fitting, CV or K). Same rule as the LLM script.
+# Exceptions, kept on U_ref: Belet Weyne 2019 (recorded U5 of 6,863 is implausible) and Rab Dhuure's rounds with no data.
+PLANNING <- df_model %>%
+  mutate(bad_pop      = District == "Belet Weyne" & Year == 2019,
+         pop_planning = ifelse(is.na(Pop_U5) | bad_pop, Pop_U5_ref, Pop_U5),
+         planning_factor = pop_planning / Pop_U5_ref,
+         planning_note = case_when(is.na(Pop_U5) ~ "imputed: no data this round",
+                                   bad_pop       ~ "reference population: recorded U5 implausible",
+                                   TRUE          ~ ""))
+# check: on ordinary rows the K = 1.6 planning figure is exactly FSNAU's published burden (the SAM column of the file)
+stopifnot(max(abs(SAM_BURDEN_FACTOR * PLANNING$SAM * PLANNING$planning_factor - PLANNING$SAM_raw)[PLANNING$planning_note == ""]) < 1e-6)
+PLANNING <- PLANNING %>% select(District, Timepoint, pop_planning, planning_factor, planning_note)
+to_planning <- function(bs) bs %>%     # bs: District, Timepoint, burden_median / _lower / _upper on the reference population
+  left_join(PLANNING, by = c("District", "Timepoint")) %>%
+  mutate(across(c(burden_median, burden_lower, burden_upper), ~ .x * planning_factor))
 
 # ============================================================
 # 2. OUTLIER ANALYSIS
