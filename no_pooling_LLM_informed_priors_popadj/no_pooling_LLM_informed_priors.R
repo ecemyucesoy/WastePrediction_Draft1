@@ -696,7 +696,17 @@ fit_full_model <- function(model_id) {
 write_full_outputs <- function(model_id, full) {
   lab <- model_label(model_id)
   out_summary <- paste0("outputs/parameter_and_burden_summary_", lab, ".csv")
-  write_csv(full$final_summary, out_summary)
+  # Burden medians per round, two versions (see PLANNING / to_planning in the data step):
+  #   burden_refpop_<t>   = P_t + 12 * gamma * U_ref            (fixed reference population; for trends)
+  #   burden_planning_<t> = (SAM_t / 2.6) + 12 * gamma * U5_t   (each round's own population; the figure to report)
+  # The planning factor U5_t / U_ref is fixed per row, so the planning median is the reference median x that factor.
+  plan_wide <- to_planning(full$burden_summary) %>%
+    select(District, Timepoint, burden_median) %>%
+    pivot_wider(names_from = Timepoint, values_from = burden_median, names_prefix = "burden_planning_")
+  summary_out <- full$final_summary %>%
+    rename_with(~ sub("^burden_", "burden_refpop_", .x), matches("^burden_[0-9]")) %>%
+    left_join(plan_wide, by = "District")
+  write_csv(summary_out, out_summary)
   write_csv(full$rhat_df,       file.path(DIAG_DIR, paste0("rhat_and_ess_", lab, ".csv")))
   write_csv(full$fit_stats,     file.path(DIAG_DIR, paste0("fit_stats_", lab, ".csv")))
   message("Saved: ", out_summary, "; ", DIAG_DIR, "/rhat_and_ess_", lab, ".csv, fit_stats_", lab, ".csv")
