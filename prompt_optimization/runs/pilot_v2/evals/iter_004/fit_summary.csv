@@ -1,0 +1,2 @@
+"label","n_words","elicit_minutes","elicit_cost_usd","stan_minutes","max_rhat","min_bulk_ess","divergences","max_treedepth_hits","bridge_minutes","bridge_max_pct_error","misfit"
+"iter_004",2109,3.55954000155131,0.3042315,4.81730244954427,1.00160892850595,3686,1,0,0.851282600561778,1,3200.77891837816

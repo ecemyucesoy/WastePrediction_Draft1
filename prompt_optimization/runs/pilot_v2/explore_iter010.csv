@@ -1,0 +1,10 @@
+"label","prompt","run","misfit","median_gamma_prior"
+"calib_01","starting","calibration",3161.20882704037,0.008
+"calib_02","starting","calibration",3210.65895544347,0.00575
+"calib_03","starting","calibration",3162.21124544796,0.00900900900900901
+"calib_04","starting","calibration",3166.86987600134,0.00680714916151809
+"calib_05","starting","calibration",3167.05119409162,0.010989010989011
+"iter_010","revision 10","search",3152.87736511772,0.009
+"explore_iter010_rep01","revision 10","fresh",3171.72608525591,0.007
+"explore_iter010_rep02","revision 10","fresh",3171.93380460173,0.0066
+"explore_iter010_rep03","revision 10","fresh",3187.06747685262,0.00705

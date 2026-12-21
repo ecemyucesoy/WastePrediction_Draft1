@@ -1,0 +1,10 @@
+{
+  "change_summary": "I shortened the guidance and emphasized effective treatment reach, household food access, and recurring monthly disruptions over facility counts or livelihood labels. A shared baseline and wider priors under weak or mixed evidence reduce overconfidence.",
+  "blocks": {
+    "extract": "",
+    "p_factors": "Reliable treatment that reaches vulnerable households raises p; poor reach and barriers to recovery lower it. Facility presence alone is weak evidence of reach. Raise p for disease burden only where it plausibly accelerates death among affected children.",
+    "gamma_factors": "Persistent food insecurity, poor dietary diversity, recurrent infection, and deprivation among displaced households raise γ. Reliable access to diverse foods lowers γ; functioning markets offer limited protection when households cannot afford what they sell.",
+    "omega_factors": "Recurring swings in food prices, income, disease exposure, displacement, or aid access raise ω when they disrupt vulnerable households. Reliable support and livelihood buffers lower ω; steady hardship raises γ rather than ω.",
+    "prior_guidance": "Start from a shared baseline for each parameter and shift its centre in proportion to the strength and reach of district evidence. Weigh conditions across the district, not just its main town. Widen priors when evidence is sparse or drivers conflict."
+  }
+}

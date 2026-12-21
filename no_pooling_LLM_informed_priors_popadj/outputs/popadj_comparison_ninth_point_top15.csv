@@ -1,0 +1,46 @@
+run,obs_scale,rank,District,Predicted,Observed,error_pred_minus_obs,share_sq_error
+original,raw counts (each round's own population),1,Banadir,29451.768748216477,48480,-19028.231251783523,0.6163325192597203
+original,raw counts (each round's own population),2,Jamaame,946.707712554908,7740,-6793.292287445092,0.07855590622113337
+original,raw counts (each round's own population),3,Afgooye,3609.596584475105,8930,-5320.4034155248955,0.048184501290009916
+original,raw counts (each round's own population),4,Baydhaba,5835.408936695014,10980,-5144.591063304986,0.04505261035901814
+original,raw counts (each round's own population),5,Wanla Weyn,1398.9047003868825,5740,-4341.095299613117,0.0320787089448797
+original,raw counts (each round's own population),6,Jowhar,2713.162640193561,6210,-3496.837359806439,0.020814649786192282
+original,raw counts (each round's own population),7,Balcad,2452.300811053383,5720,-3267.699188946617,0.018176170246503205
+original,raw counts (each round's own population),8,Gaalkacyo,5279.495014105703,8510,-3230.5049858942966,0.017764748871107523
+original,raw counts (each round's own population),9,Hargeysa,5329.764651800297,8550,-3220.2353481997034,0.017651981638205756
+original,raw counts (each round's own population),10,Bossaso,5295.646124918993,8400,-3104.3538750810067,0.016404412645016065
+original,raw counts (each round's own population),11,Afmadow,1764.003876839351,4150,-2385.996123160649,0.009690757111309678
+original,raw counts (each round's own population),12,Laasqoray,2761.8560624514175,690,2071.8560624514175,0.007306971310736909
+original,raw counts (each round's own population),13,Kismaayo,3859.177044836864,5880,-2020.8229551631362,0.0069514399308040755
+original,raw counts (each round's own population),14,Borama,2194.99851926317,3930,-1735.0014807368302,0.005124104059674802
+original,raw counts (each round's own population),15,Tayeeglow,976.287876259504,2700,-1723.712123740496,0.0050576376760196814
+adjusted,reference-population counts (fixed Pop_U5_ref),1,Banadir,30678.128364486853,36344.54691026611,-5666.4185457792555,0.4026381042493745
+adjusted,reference-population counts (fixed Pop_U5_ref),2,Hargeysa,5345.042676655006,9661.010790809403,-4315.968114154397,0.23358988195441407
+adjusted,reference-population counts (fixed Pop_U5_ref),3,Borama,2243.945745626799,4666.56135414687,-2422.615608520071,0.07359809853604381
+adjusted,reference-population counts (fixed Pop_U5_ref),4,Burco,2650.7566921547577,999.7001921408748,1651.056500013883,0.034183886889496556
+adjusted,reference-population counts (fixed Pop_U5_ref),5,Kismaayo,3731.1931196600744,5311.807087520579,-1580.613967860505,0.03132919263736468
+adjusted,reference-population counts (fixed Pop_U5_ref),6,Laasqoray,2523.650758213075,995.5793550596482,1528.0714031534267,0.029280930158714087
+adjusted,reference-population counts (fixed Pop_U5_ref),7,Laas Caanood,2096.5161676428816,777.4521570584963,1319.0640105843854,0.02181872228763001
+adjusted,reference-population counts (fixed Pop_U5_ref),8,Ceerigaabo,2154.493948555848,946.0123197654274,1208.4816287904205,0.018313766707766268
+adjusted,reference-population counts (fixed Pop_U5_ref),9,Jilib,1820.9277056528615,2860.221758604517,-1039.2940529516557,0.01354485800437191
+adjusted,reference-population counts (fixed Pop_U5_ref),10,Afmadow,1797.5621510682158,2795.6807582157244,-998.1186071475086,0.012492860080864716
+adjusted,reference-population counts (fixed Pop_U5_ref),11,Jamaame,1594.103864775238,2572.5834215847644,-978.4795568095265,0.012006075914933398
+adjusted,reference-population counts (fixed Pop_U5_ref),12,Afgooye,4257.450874998334,5157.083446715499,-899.6325717171649,0.01014910893569088
+adjusted,reference-population counts (fixed Pop_U5_ref),13,Baydhaba,6161.384836122922,7042.872791263458,-881.4879551405356,0.009743844329471589
+adjusted,reference-population counts (fixed Pop_U5_ref),14,Balcad,2622.089882925147,3420.2668301994304,-798.1769472742835,0.007989064603524552
+adjusted,reference-population counts (fixed Pop_U5_ref),15,Buur Hakaba,2136.3656410202607,2926.8380220533727,-790.472381033112,0.007835576821953977
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,1,Banadir,29451.768748216477,36344.54691026611,-6892.778162049632,0.4614655632368295
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,2,Hargeysa,5329.764651800297,9661.010790809403,-4331.246139009107,0.18221176896397395
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,3,Borama,2194.99851926317,4666.56135414687,-2471.5628348837004,0.05933268566400398
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,4,Laasqoray,2761.8560624514175,995.5793550596482,1766.2767073917694,0.030301782617841198
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,5,Jamaame,946.707712554908,2572.5834215847644,-1625.8757090298564,0.02567588252930392
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,6,Burco,2575.232125079752,999.7001921408748,1575.5319329388774,0.0241104388073876
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,7,Afgooye,3609.596584475105,5157.083446715499,-1547.4868622403942,0.02325972823159119
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,8,Kismaayo,3859.177044836864,5311.807087520579,-1452.6300426837156,0.020495604802987066
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,9,Laas Caanood,2203.065914501889,777.4521570584963,1425.6137574433928,0.019740331896795558
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,10,Baydhaba,5835.408936695014,7042.872791263458,-1207.4638545684438,0.014161164666185687
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,11,Wanla Weyn,1398.9047003868825,2576.236858222212,-1177.3321578353296,0.013463212725204505
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,12,Ceerigaabo,2118.049925721418,946.0123197654274,1172.0376059559903,0.013342394826517086
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,13,Afmadow,1764.003876839351,2795.6807582157244,-1031.6768813763733,0.01033803723492452
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,14,Buur Hakaba,1945.7556670679824,2926.8380220533727,-981.0823549853903,0.00934892389775523
+original_pred_vs_adjusted_obs,predictions: raw fit; observed: reference-population counts,15,Jilib,1882.2610211345516,2860.221758604517,-977.9607374699656,0.009289525548887756

@@ -1,0 +1,10 @@
+{
+  "change_summary": "I emphasized continuity of care, household food affordability, and seasonal stresses that hit many vulnerable households at once. The shorter guidance keeps district adjustments cautious when evidence is sparse or conflicting.",
+  "blocks": {
+    "extract": "",
+    "p_factors": "Reliable treatment and follow-up that reach vulnerable children raise p; travel costs, interrupted care, and food shortages that delay recovery lower it. Facility presence alone does not establish reach. Severe illness raises p only insofar as it accelerates death.",
+    "gamma_factors": "Persistent food unaffordability, poor dietary diversity, unsafe water, recurrent infection, and deprivation among displaced households raise γ. Reliable access to diverse foods and safe water lowers γ; market supply alone does not establish affordability.",
+    "omega_factors": "Seasonal swings in food access, earnings, and infection raise ω, especially when they coincide across vulnerable households. Repeated displacement and interruptions to markets or aid also raise ω; savings and dependable support lower it. Steady hardship alone raises γ, not ω.",
+    "prior_guidance": "Use shared baselines and weight evidence by how many vulnerable households it describes, not by conditions in the main town. Widen priors when evidence is sparse or conflicting."
+  }
+}

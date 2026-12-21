@@ -1,0 +1,10 @@
+{
+  "change_summary": "I shortened the guidance and focused it on sustained treatment reach, household food affordability, and seasonal stresses that affect many households together. Shared baselines and wider priors under weak or conflicting evidence limit overconfidence.",
+  "blocks": {
+    "extract": "",
+    "p_factors": "Sustained treatment reach raises p; interrupted care and persistent barriers to recovery lower it. Facility presence alone does not establish reach. Faster death among affected children also raises p.",
+    "gamma_factors": "Chronic food unaffordability, low dietary diversity, recurrent infection, and deprivation among displaced households raise γ. Reliable access to affordable, diverse foods lowers it.",
+    "omega_factors": "Recurring lean-season shortages, infection peaks, and disruptions to earnings, displacement, or aid raise ω when they affect many households together. Reliable buffers lower ω; steady hardship raises γ instead.",
+    "prior_guidance": "Use shared baselines and adjust for conditions across the district, not just its main town. Widen priors when evidence is weak or conflicting."
+  }
+}

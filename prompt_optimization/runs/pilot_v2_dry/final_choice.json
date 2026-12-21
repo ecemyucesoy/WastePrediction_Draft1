@@ -1,0 +1,42 @@
+{
+  "selected": "x0",
+  "decision": "nothing accepted: starting prompt",
+  "stop_reason": "3 revisions without improvement",
+  "sigma": 14.6693775424979,
+  "delta": null,
+  "mean_x0": 3250.92821023014,
+  "mean_x_hat_fresh_runs": null,
+  "words_x0": 2028,
+  "words_x_hat": null,
+  "words_selected": 2028,
+  "x_hat_search_label": null,
+  "lambda_path": [
+    {
+      "lambda": 0,
+      "score_x0": 3250.92821023014,
+      "score_x_hat": null,
+      "best": "x0"
+    },
+    {
+      "lambda": 0.3,
+      "score_x0": 3859.32821023014,
+      "score_x_hat": null,
+      "best": "x0"
+    },
+    {
+      "lambda": 1,
+      "score_x0": 5278.92821023014,
+      "score_x_hat": null,
+      "best": "x0"
+    },
+    {
+      "lambda": 3,
+      "score_x0": 9334.92821023014,
+      "score_x_hat": null,
+      "best": "x0"
+    }
+  ],
+  "eval_dirs_x0": ["runs/pilot_v2_dry/evals/calib_01", "runs/pilot_v2_dry/evals/calib_02", "runs/pilot_v2_dry/evals/calib_03", "runs/pilot_v2_dry/evals/calib_04", "runs/pilot_v2_dry/evals/calib_05"],
+  "eval_dirs_x_hat": [],
+  "eval_dirs_selected": ["runs/pilot_v2_dry/evals/calib_01", "runs/pilot_v2_dry/evals/calib_02", "runs/pilot_v2_dry/evals/calib_03", "runs/pilot_v2_dry/evals/calib_04", "runs/pilot_v2_dry/evals/calib_05"]
+}

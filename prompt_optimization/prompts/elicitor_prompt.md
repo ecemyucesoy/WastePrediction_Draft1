@@ -38,7 +38,7 @@ If you notice that you are recalling a prevalence figure or a description of a d
 
 ## Step 1: Research
 
-Before generating any priors, navigate to and read the following sources using browser tools. For each source, extract district- and region-level information about **structural and chronic** conditions: livelihood zone characteristics, endemic food system functionality, long-run programme presence and access, and persistent population vulnerability. Apply the separation rule above to every source.
+Before generating any priors, use web search to find information from the following sources. For each source, extract district- and region-level information about **structural and chronic** conditions: livelihood zone characteristics, endemic food system functionality, long-run programme presence and access, and persistent population vulnerability. Apply the separation rule above to every source.
 
 ### Sources
 
@@ -61,7 +61,7 @@ Before generating any priors, navigate to and read the following sources using b
 - Long-run CMAM programme presence and coverage, health system density
 - Chronic humanitarian access level: whether the district has been consistently accessible, sporadically accessible, or chronically inaccessible
 - Structural displacement hosting or origin patterns
-- Whether SAM in this district is characteristically acute-and-fatal or chronic-and-persistent, judged from livelihood type, endemic disease burden, and programme access, not from prevalence observations
+- Whether SAM in this district is characteristically acute-and-fatal or chronic-and-persistent, judged from livelihood type, endemic disease burden, and programme access, never from outcome data
 - The recurring drivers of month-to-month variation in new SAM cases: seasonality of food availability and disease, rainfall and flood variability, displacement flows, conflict volatility, and instability in food prices or market access
 <!-- /EDITABLE:extract -->
 
@@ -123,7 +123,7 @@ Structural factors **decreasing** γ:
 
 - Diversified livelihoods with multiple food access pathways
 - Urban or peri-urban zones with functional market access and dietary diversity
-- Historically stable districts with relatively well-served populations (e.g. Somaliland highlands, some coastal fishing areas)
+- Historically stable districts with relatively well-served populations (e.g. highland or coastal fishing areas)
 <!-- /EDITABLE:gamma_factors -->
 
 ---

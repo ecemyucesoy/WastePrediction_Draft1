@@ -1,0 +1,14 @@
+"time","purpose","model","provider","input_tokens","output_tokens","cost_usd"
+"2026-12-07 16:45:29","calib_01","openai/gpt-6.2-sol","OpenAI",65804,15732,0.3727365
+"2026-12-07 17:19:56","calib_02","openai/gpt-6.2-sol","OpenAI",64564,12305,0.3359865
+"2026-12-07 17:29:28","calib_03","openai/gpt-6.2-sol","OpenAI",68776,13915,0.3622297
+"2026-12-07 17:30:51","reviser_iter_001","openai/gpt-6.2-sol","OpenAI",5450,265,0.0162735
+"2026-12-07 17:34:33","iter_001","openai/gpt-6.2-sol","OpenAI",75784,15087,0.385394
+"2026-12-07 17:35:55","reviser_iter_002","openai/gpt-6.2-sol","OpenAI",5217,319,0.016231
+"2026-12-07 17:39:24","iter_002","openai/gpt-6.2-sol","OpenAI",79170,14772,0.3990185
+"2026-12-07 17:40:49","reviser_iter_003","openai/gpt-6.2-sol","OpenAI",5282,332,0.0165235
+"2026-12-07 17:44:07","iter_003","openai/gpt-6.2-sol","OpenAI",67334,14898,0.3565845
+"2026-12-07 17:45:24","reviser_iter_004","openai/gpt-6.2-sol","OpenAI",5353,221,0.015591
+"2026-12-07 17:49:01","iter_004","openai/gpt-6.2-sol","OpenAI",68330,14928,0.3588755
+"2026-12-07 17:53:46","final_cand001_rep01","openai/gpt-6.2-sol","OpenAI",75076,15115,0.3868297
+"2026-12-07 17:58:33","final_cand002_rep01","openai/gpt-6.2-sol","OpenAI",75686,15485,0.402542

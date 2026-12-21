@@ -1,104 +1,96 @@
 # =============================================================================
-# config.R  -  settings. Normally you only change MODE (section 0).
+# config.R  -  settings. Normally you only change section 0.
 # =============================================================================
 
-# ---- 0. THE ONE SWITCH ---------------------------------------------------------
-# "dry_run" : free test. No API calls, no Python; invents priors and edits so
-#             you can check that everything runs on your data.
-# "real"    : the actual optimisation. Calls the LLM API (costs money).
-MODE <- "dry_run"
+# ---- 0. The switches ----------------------------------------------------------
+MODE  <- "real"   # "dry_run": free, everything is faked | "real": OpenRouter, costs money
+STAGE <- "pilot"     # "pilot": train on rounds 1-6, test on 7 (rounds 8-9 are never read)
+                     # "final": train on rounds 1-7, test on 8-9. Run once, design frozen.
 
-# ---- 1. LLM provider and models (used when MODE = "real") ----------------------
-REAL_PROVIDER  <- "ollama"             # "ollama" (free, on your computer),
-                                       # "anthropic" (Claude) or "openai" (ChatGPT): paid
-ELICITOR_MODEL <- "gpt-oss:20b"        # model that produces the priors
-REVISER_MODEL  <- "gpt-oss:20b"        # model that rewrites the prompt (can be the same)
-# For Claude use e.g. "claude-sonnet-5-5"; for OpenAI a model ID from platform.openai.com.
-USE_WEB_SEARCH <- TRUE                 # elicitor may search the web (your Step 1 asks it to)
-WEB_SEARCH_MAX_USES <- 15              # cap on searches + page fetches per elicitation call.
-                                       # Part of the method: keep it fixed for the whole run.
+# Command-line / RStudio override, e.g. Sys.setenv(PO_MODE = "real")
+if (nzchar(Sys.getenv("PO_MODE")))  MODE  <- Sys.getenv("PO_MODE")
+if (nzchar(Sys.getenv("PO_STAGE"))) STAGE <- Sys.getenv("PO_STAGE")
+stopifnot(MODE %in% c("dry_run", "real"), STAGE %in% c("pilot", "final"))
 
-ELICITOR_MAX_TOKENS <- 32000           # room for 74 districts of JSON (+ thinking)
+# ---- 1. Models (OpenRouter IDs, see openrouter.ai/models) ---------------------
+# ELICITOR_MODEL <- "anthropic/claude-sonnet-5.5"   # produces the priors
+# REVISER_MODEL  <- "anthropic/claude-sonnet-5.5"   # rewrites the prompt
+ELICITOR_MODEL <- "openai/gpt-6.2-sol"   # produces the priors
+REVISER_MODEL  <- "openai/gpt-6.2-sol"   # rewrites the prompt
+# Keep every call on one host, so the model behaves the same throughout.
+# Set to character(0) for no pinning (needed if you switch to a non-Anthropic model).
+#PROVIDER_ORDER <- c("anthropic")
+PROVIDER_ORDER <- c("openai")
+
+BUDGET_USD          <- 9       # PER RUN: the scripts stop before spending more than this (OUT_DIR/costs.csv)
+ELICITOR_MAX_TOKENS <- 40000
 REVISER_MAX_TOKENS  <- 16000
-TIMEOUT_SEC         <- 7200            # per model call (local models can be slow)
+TIMEOUT_SEC         <- 1800
+MAX_RETRIES         <- 3
 
-# Ollama only:
-OLLAMA_HOST    <- "http://localhost:11434"   # where the Ollama app runs (default)
-OLLAMA_WEB_URL <- "https://ollama.com"       # Ollama's web search service (free account)
-OLLAMA_NUM_CTX <- 65536      # context window in tokens; lower to 32768 if memory runs out
-OLLAMA_THINK   <- "medium"   # reasoning effort for gpt-oss: "low", "medium" or "high"
-OLLAMA_MAX_STEPS <- 40       # max model turns per call (each search is one turn)
-WEB_RESULT_MAX_CHARS <- 6000 # each search/page result is cut to this many characters
+# The elicitor searches the web on every call. This cap is part of the method:
+# keep it fixed for a whole run and report it.
+ELICITOR_MAX_SEARCHES <- 5
 
-# ---- 2. Tokenizer for the complexity penalty -----------------------------------
-# The penalty is (tokens + 1) * ln(V + 1) nats, V read from the tokenizer.
-# "o200k_base" for gpt-oss and current OpenAI models; "gpt2" for Claude (its own
-# tokenizer is not public). Needs Python's tiktoken (installed on first use).
-REAL_TOKENIZER <- "o200k_base"
+# ---- 2. Data ------------------------------------------------------------------
+DATA_FILE    <- "data/sam_counts.csv"
+N_TRAIN      <- if (STAGE == "pilot") 6 else 7
+N_TEST       <- if (STAGE == "pilot") 1 else 2
 
-# ---- Derived from the switch (no need to edit) ----------------------------------
-# Your API key is read from your .Renviron file (see README), never from code.
-PROVIDER  <- if (MODE == "real") REAL_PROVIDER else "mock"
-KEY_NAME  <- switch(PROVIDER, anthropic = "ANTHROPIC_API_KEY", openai = "OPENAI_API_KEY",
-                    ollama = "OLLAMA_API_KEY", "NONE")
-API_KEY   <- Sys.getenv(KEY_NAME)
-TOKENIZER <- if (MODE == "real") REAL_TOKENIZER else "MOCK"
-OUT_DIR   <- if (MODE == "real") "runs/run01" else "runs/dry_run"   # new folder = new run
-if (MODE == "real" && !nzchar(API_KEY) && !(PROVIDER == "ollama" && !USE_WEB_SEARCH))
-  stop("No key found. Add ", KEY_NAME, "=... to your .Renviron file and restart R (see README).")
-
-# ---- 3. Data -----------------------------------------------------------------
-# CSV with one row per district and period, columns:
-#   district : exactly as spelled in the district list of the prompt
-#   period   : 1, 2, ..., 9 (consecutive biannual rounds)
-#   P        : SAM prevalence COUNT (number of SAM children), NA if missing
-#   pop_u5   : pop_u5_ref of the district (same value in all 9 rows);
-#              make_sam_counts.R builds this file from Final_Clean_Dataset.csv
-DATA_FILE <- "data/sam_counts.csv"
-N_TRAIN   <- 7          # periods 1..7 train; later periods are never read by the loop
-
-# ---- 4. Files ----------------------------------------------------------------
+# ---- 3. Files -----------------------------------------------------------------
 PROMPT_FILE  <- "prompts/elicitor_prompt.md"
 REVISER_FILE <- "prompts/reviser_instructions.md"
+suffix     <- if (MODE == "real") "" else "_dry"
+OUT_DIR    <- file.path("runs", paste0(STAGE, "_v3", suffix))   # rename to start a fresh run
+# The spending ledger of a run is OUT_DIR/costs.csv (the budget is per run, see ledger_file()).
+# Every call is also appended to runs/costs_all.csv for your records; it is never read for the budget.
+COSTS_ALL_FILE <- file.path("runs", "costs_all.csv")
 
-# ---- 5. Search budget (these control effort, not the statistical claim) -----
-SEED         <- 2017    # fixes the random draws (same draws for every prompt)
-N_CALIB      <- 5       # runs of the starting prompt to measure score noise
-PATIENCE     <- 3       # stop after this many revisions in a row without a real improvement
-T_MAX        <- 20      # hard cap on the number of revisions
-N_FINAL_TOP  <- 3       # best prompts re-scored at the end ...
-N_FINAL_REPS <- 3       # ... this many extra times each
-MAX_RETRIES  <- 3       # retries when an API call fails or returns unusable output
-N_WORST      <- 10      # districts shown to the reviser in the diagnostics
-N_HISTORY    <- 8       # past iterations shown to the reviser
+# ---- 4. Search budget ---------------------------------------------------------
+SEED         <- 2017
+N_CALIB      <- 5     # repeats of the starting prompt, to measure noise
+N_FINAL_REPS <- 3     # fresh evaluations of the last accepted prompt at the end
+PATIENCE     <- 10    # stop after this many revisions in a row without improvement (raised from 3 after the first pass; see notes)
+T_MAX        <- 10    # maximum number of revisions
+N_WORST      <- 10    # worst-fitting districts shown to the reviser (by name)
+N_HISTORY    <- 8     # attempts summarised (one line each) in the reviser history
+N_TOP_ATTEMPTS <- Inf  # attempts shown to the reviser in full (OPRO-style), worst first, best last; Inf = all so far, a number = only the best N
 
-# ---- 6. Numerical precision of the marginal likelihood ---------------------
-# These change only how precisely ln p(D | prior) is estimated, never what is
-# estimated (see functions.R). Larger M_DRAWS = more precise and slower.
-M_DRAWS      <- 20000   # final importance-sampling draws per district
-IS_M1        <- 5000    # prior draws to start the mode search; draws per refinement round
-IS_ADAPT_ROUNDS <- 3    # proposal rounds; the last one produces the M_DRAWS final draws
-IS_DEFENSIVE <- 0.2     # share of final draws taken from the prior itself
-IS_DF        <- 4       # degrees of freedom of the multivariate-t proposal
-IS_INFLATE   <- 2       # proposal covariance = IS_INFLATE x (Laplace or weighted) covariance
+# ---- 5. Stan (same settings as the main analysis) and the out-of-sample check ---
+# A short run in dry_run, to keep the test fast.
+MCMC <- if (MODE == "real") list(chains = 4, warmup = 5000, iter = 10000, cores = 4) else
+                            list(chains = 2, warmup = 500,  iter = 1000,  cores = 2)
+STAN_SEED      <- 2017
+STAN_FILE      <- "stan/no_pooling_bridge.stan"
+METRIC_EXCLUDE <- c("Rab Dhuure")   # left out of the metrics, as in your main script
 
-# In-sample and test metrics (do not affect which prompt is chosen):
-N_PRED_DRAWS   <- 4000             # predictive draws per point (median, CRPS)
-METRIC_EXCLUDE <- c("Rab Dhuure")  # left out of summary metrics, as EXCLUDE_DISTRICTS in your script
+# Latent starting value P0 ~ lognormal(P0_MEANLOG, P0_SDLOG), a MEDIAN of 1000 prevalent cases.
+# Re-centred for the population-adjusted P (new P: median 587, 5-95% range 166-3056). The main
+# The popadj Stan files carry the same prior now, but their saved fits/results were made with
+# lognormal(log(2000), 2) and stay that way until the main models are rerun.
+P0_MEANLOG <- log(1000)
+P0_SDLOG   <- 2.5
 
-# ---- 7. Latent starting value (must match your Stan model) ------------------
-# In no_pooling_LLM_informed_priors_monthly.stan the first observation follows
-# from a latent P0 ~ lognormal(log(2000), 2). The marginal likelihood
-# integrates over P0 with this same prior.
-P0_MEANLOG <- log(2000)
-P0_SDLOG   <- 2
-
-# ---- 8. Guards on the reviser's edits ---------------------------------------
-# A revision is rejected (and requested again) if any edited block contains one
-# of these terms (case-insensitive, whole words).
-FORBIDDEN_TERMS <- c("prevalence", "GAM", "MUAC", "WHZ", "weight-for-height",
-                     "IPC AMN", "acute malnutrition phase", "caseload",
-                     "caseloads", "nutrition survey", "nutrition surveys")
-# TRUE: edits may not name individual districts, so the prompt stays a set of
-# general rules mapping characteristics to priors.
-FORBID_DISTRICT_NAMES_IN_EDITS <- TRUE
+# ---- 6. Guards on the reviser's edits -----------------------------------------
+# Outcome data must not enter the prompt:
+FORBIDDEN_TERMS <- c(
+  # the outcome itself
+  "GAM", "SAM prevalence", "GAM prevalence", "prevalence of acute malnutrition",
+  "malnutrition prevalence", "malnutrition rate", "malnutrition rates", "wasting",
+  # how the outcome is measured
+  "MUAC", "WHZ", "weight-for-height", "oedema",
+  # classifications built from it (IPC Acute Food Insecurity phases are allowed)
+  "IPC AMN", "IPC Acute Malnutrition", "acute malnutrition phase",
+  # counts built from it (CMAM admissions count treated SAM cases)
+  "caseload", "caseloads", "children in need of treatment", "admission", "admissions",
+  # where it is published
+  "nutrition survey", "nutrition surveys", "SMART survey", "SMART surveys",
+  "nutrition assessment", "nutrition assessments")
+# Nothing that singles districts out (district names are added automatically):
+PLACE_NAMES <- c("Awdal", "Bakool", "Banaadir", "Mogadishu", "Bari", "Bay", "Galgaduud",
+                 "Gedo", "Hiiraan", "Juba", "Jubba", "Mudug", "Nugaal", "Sanaag",
+                 "Shabelle", "Shebelle", "Sool", "Togdheer", "Woqooyi Galbeed",
+                 "Somaliland", "Puntland", "Jubaland", "Galmudug", "Hirshabelle")
+# No values: a number that is not already in the starting prompt is rejected,
+# and so are these words.
+VALUE_WORDS <- c("percent", "per cent", "percentage points")

@@ -1,137 +1,99 @@
-# Prompt optimisation for LLM-elicited priors (empirical Bayes)
+# Prompt optimisation for LLM-elicited priors
 
-## What is in this folder
+## The method
 
-| File | What it is | Do you edit it? |
+- The **elicitor** LLM searches the web (up to `ELICITOR_MAX_SEARCHES` = 5 searches per call), uses its own
+  knowledge, and returns Beta priors for p, gamma, omega for all 74 districts.
+- **Misfit** `M = -sum over districts of ln p(training data | priors)`. For one set of priors, the no-pooling
+  model (`stan/no_pooling_bridge.stan`) is fitted with Stan on the training transitions, and each district's
+  log marginal likelihood is computed by bridge sampling (`bridgesampling` matrix interface: the district's
+  posterior draws of p, gamma, omega, P0, its log prior with all constants, and the log likelihood of its
+  transitions). All 74 districts are used everywhere; there is no visible/hidden split and no length penalty.
+- **Noise.** The starting prompt is evaluated `N_CALIB` = 5 times; `sigma` is the SD of M over these runs.
+- A **reviser** LLM rewrites the marked blocks of the prompt. It is told `sigma`, the current mean misfit and
+  length, the last `N_HISTORY` steps, and diagnostics with the `N_WORST` worst-fitting districts by name (the
+  guards forbid the revision from naming places, using outcome terms or adding numbers). There is no length limit.
+- **Acceptance.** A candidate x' (evaluated once) replaces the incumbent x (evaluated n times) if
+  `M(x') < mean(M(x)) - 2 * sigma * sqrt(1 + 1/n)`. For an accepted edit, `breadth` (in `history.csv`) is the
+  share of the total improvement that comes from the 5 districts that improved most.
+- **Stop** after `PATIENCE` = 3 rejections in a row, `T_MAX` = 10 revisions, or when the budget
+  (`BUDGET_USD` = 9 **per run**) would not cover another revision plus the `N_FINAL_REPS` final evaluations.
+- **Final choice.** x0 = starting prompt (its 5 runs), x_hat = last accepted prompt. If nothing was accepted, x0
+  is selected. Otherwise x_hat is evaluated `N_FINAL_REPS` = 3 more times (`final_rep01`...) and only these fresh
+  runs give its mean. With `delta = 2 * sigma * sqrt(1/N_FINAL_REPS + 1/N_CALIB)`: x_hat is selected if
+  `mean(x_hat) < mean(x0) - delta`; they are tied if the difference is within `delta` (the prompt with fewer words
+  is selected); otherwise x0. `final_choice.json` also gives a complexity path: which prompt minimises
+  `mean(M) + lambda * words` for lambda = 0, 0.3, 1, 3 nats per word.
+- **Out-of-sample** (`report.R`): flat Beta(1,1) priors, the starting prompt and the selected prompt (each a
+  mixture of the prior sets of its runs) are fitted on the training rounds and predict each test transition
+  from the observed previous round; Naive and HistAverage are the benchmarks. Metrics use the definitions of
+  `compute_cv_relative_scores()` of the main script (copied unchanged into `oos.R`).
+
+| STAGE | Training rounds | Out-of-sample |
 |---|---|---|
-| `config.R` | settings | only the `MODE` line |
-| `data/sam_counts.csv` | your data, already built from `Final_Clean_Dataset.csv` | no |
-| `make_sam_counts.R` | rebuilds `data/sam_counts.csv` if your dataset changes | no |
-| `prompts/elicitor_prompt.md` | your prompt, with the editable blocks marked | no |
-| `prompts/reviser_instructions.md` | the instructions given to the LLM that rewrites the prompt | no |
-| `run_optimization.R` | the training loop | no |
-| `evaluate_test.R` | the final test on 2021-1 and 2021-7 | no |
-| `functions.R` | everything else | no |
+| `pilot` | 1-6 | 7 |
+| `final` | 1-7 | 8-9 |
 
-## One-time setup (free: Ollama on your own computer)
+In `pilot`, rounds 8 and 9 are never read.
 
-### 1. Install Ollama and the model
-1. Download Ollama for Windows from **ollama.com/download** and install it. It then runs in the background; you'll see its icon near the clock.
-2. Open **PowerShell** (Start menu, type "PowerShell") and run:
-   ```
-   ollama pull gpt-oss:20b
-   ```
-   This downloads the model, about 14 GB, once.
-3. Optional check: `ollama run gpt-oss:20b "Say hello"` should answer. Type `/bye` to leave.
+## One-time setup
 
-### 2. Get the free web-search key
-The model runs on your computer, but its web searches go through Ollama's search service, which needs a free account.
-1. Create an account at **ollama.com**.
-2. Go to **ollama.com/settings/keys**, create a key, and copy it.
-
-### 3. Store the key where R can find it (never inside the code)
-In RStudio's console:
-```r
-file.edit("~/.Renviron")
-```
-Add this line, using your own key, and save:
-```
-OLLAMA_API_KEY=your-key-here
-```
-Restart R (Session > Restart R). `nzchar(Sys.getenv("OLLAMA_API_KEY"))` should print TRUE.
-
-### 4. Install the R packages
-```r
-install.packages(c("jsonlite", "httr2", "reticulate"))
-```
-The token counter (Python's `tiktoken`) installs itself the first time the real run starts. If it doesn't, run `reticulate::py_install("tiktoken")` and restart R.
-
-### If you later want a paid model instead
-In `config.R`:
-- set `REAL_PROVIDER` to `"anthropic"` or `"openai"`;
-- change the two model IDs;
-- set `REAL_TOKENIZER` (`"gpt2"` for Claude, `"o200k_base"` for OpenAI).
-
-Then put `ANTHROPIC_API_KEY=...` or `OPENAI_API_KEY=...` in `.Renviron`. Those APIs are billed separately from Claude Pro or ChatGPT Plus.
+1. At openrouter.ai: add credit and set a spending limit on your key.
+2. In RStudio: `file.edit("~/.Renviron")`, add `OPENROUTER_API_KEY=your-key`, save, restart R. Never put the key in the code.
+3. Packages: `rstan`, `bridgesampling`, `scoringRules`, `jsonlite`, `httr2`, `ggplot2` (and `dplyr`, which the
+   copied metric function uses).
+4. rstan needs a C++ toolchain (Rtools on Windows). Note: rstan 2.32.x hard-codes C++14 on Windows while
+   StanHeaders 2.39 needs C++17, so models do not compile. `scoring.R` (`patch_rstan_cpp17()`) patches this in the
+   running R session only; installing a matching rstan/StanHeaders pair removes the need for it.
 
 ## Running
 
-Open RStudio, then **Session > Set Working Directory > Choose Directory...** and pick this folder.
+Set the working directory to this folder.
 
-**Step A: free dry run.** `config.R` comes with `MODE <- "dry_run"`. Run:
-```r
-source("run_optimization.R")   # about 10 minutes, no cost
-source("evaluate_test.R")
-```
-If both finish and `runs/dry_run/` contains `final_prompt.md` and `test_summary.csv`, everything works.
+1. Free test (`MODE <- "dry_run"` in `config.R`, or `Sys.setenv(PO_MODE = "dry_run")`): `source("check_setup.R")`,
+   `source("run_optimization.R")`, `source("report.R")`. Fake LLM replies, short Stan chains.
+2. Set `MODE <- "real"`, then `source("check_setup.R")`. It compiles the Stan model, makes one paid evaluation
+   (`calib_01`), prints elicitation cost and time, Stan minutes, Rhat/divergences, the bridge-sampling error, the
+   whole-model against per-district bridge check, and the projected cost and time of a full run.
+3. Read `runs/pilot_v2/evals/calib_01/sources.txt` to see which pages the model cited.
+4. `source("run_optimization.R")`. If it stops, run it again: finished evaluations and paid elicitations are not repeated.
+5. `source("report.R")`.
+6. Optional, no LLM calls: `source("rescore_test_run.R")` gives district-level out-of-sample results of the old
+   test run (`runs/pilot_old_counts/`), written to `runs/pilot_old_counts/rescored/`.
 
-**Step B: the real run.**
-1. In `config.R` change the line to `MODE <- "real"` and save.
-2. Restart R, set the working directory again, and run:
-   ```r
-   source("run_optimization.R")
-   ```
-   Ollama must be running (its icon near the clock). It runs for a long time: each prompt evaluation is one model call with web search for 74 districts, and on a laptop that can take tens of minutes. The console prints the time at each step, so you can see how long one evaluation takes on your machine. Keep the computer awake and plugged in.
-3. If it stops for any reason, run the same line again. It continues where it stopped.
-4. When it prints "Done", run:
-   ```r
-   source("evaluate_test.R")
-   ```
-Results are in `runs/run01/`: `final_prompt.md`, `history.csv` (every prompt tried and its score) and `test_summary.csv`. Each prompt, the LLM's reply and the priors are in `runs/run01/evals/`. Every message sent to the reviser is in `runs/run01/reviser/`.
+Keep `config.R` unchanged within a run. For a fresh run, rename the folder in `runs/` (`OUT_DIR` is
+`runs/<STAGE>_v2`, plus `_dry` in dry_run, so nothing old is overwritten).
 
-## What is saved
+## Results (`runs/pilot_v2/`)
 
-`runs/run01/history.csv` has one row per prompt evaluation, in order. Its columns:
-- `score`, `misfit` (−log marginal likelihood), `penalty` and `n_tokens` (the prompt's size);
-- `accepted`, and the reviser's `change_summary`;
-- the in-sample metrics below.
+| File | Content |
+|---|---|
+| `history.csv` | every evaluation: label, stage, candidate, accepted, misfit, n_words, sigma, breadth, bridge max % error, max Rhat, divergences, minutes, change summary |
+| `bridge_check.csv` | per-district total against whole-model bridge sampling, on `calib_01` (a warning is printed if they differ by more than 2 nats) |
+| `final_choice.json`, `final_prompt.md`, `final_prompt_with_markers.md` | the selected prompt, both means, delta, sigma, words, stop reason, lambda path, eval dirs |
+| `comparison_out_of_sample.csv`, `oos_points.csv`, `oos_by_district.csv` | out-of-sample metrics, every test point, per-district results |
+| `plots/relative_RMSE_by_district.png`, `search_path.png` | relative RMSE by district; misfit and words per step |
+| `evals/<label>/` | `priors.json`, `per_district.csv`, `fit_summary.csv`, `result.rds`, prompt and raw response, `sources.txt` |
+| `reviser/` | every reviser message and reply |
+| `costs.csv` | the cost of every call in this run (the budget is per run) |
 
-`runs/run01/evals/<label>/` holds one folder per evaluation:
-- `prompt_with_markers.md` and `prompt_sent.md`: the prompt;
-- `raw_response.txt`: the model's full reply;
-- `priors.json`: the Beta(a, b) per district;
-- `per_district.csv`: log marginal likelihood, effective sample size, prior and posterior means, the model's reasoning;
-- `insample_points.csv`: every training point's prediction;
-- `summary.json`: all of the above in one place.
+`runs/costs_all.csv` collects the calls of all runs for your records; it is never read for the budget.
 
-`runs/run01/reviser/<label>/` holds every message sent to the reviser and its replies.
+## Files
 
-**In-sample metrics** are computed for training points 2–7 with the same definitions as your script:
-- the point forecast is the predictive median;
-- RMSE, MAE, MAD (median absolute error), MAPE, CRPS, population-weighted RMSE, and bias (predicted/observed);
-- Rab Dhuure is excluded (`METRIC_EXCLUDE`).
+`config.R` settings and guards; `functions.R` utilities and the transition model; `scoring.R` Stan fit and bridge
+sampling; `llm.R` OpenRouter calls, elicitation, evaluation and revision; `oos.R` out-of-sample code shared by
+`report.R` and `rescore_test_run.R`; `legacy_importance_sampling.R` the old importance-sampling marginal
+likelihood, kept for reference and not sourced by anything.
 
-They come in two versions:
-- `fit_`: the posterior uses all 7 training points, as in your in-sample scores. Each point has already been used to fit, so these are optimistic.
-- `onestep_`: each point is predicted from the earlier training points only. Its log densities add up to the marginal likelihood (checked: they agree to within 0.005).
+## Limits to state when reporting
 
-Neither is used to choose prompts. Only the score is. `evaluate_test.R` reports the same metrics for 2021-1 and 2021-7.
+- The LLM may already know Somalia's outcomes for these years from its own training.
+- The elicitor searches the live web, which holds information from the test period and may hold outcome figures.
+  The prompt forbids outcomes, but that cannot be enforced; check `sources.txt` in each evaluation.
+- Search results differ between calls, which adds noise to the misfit (this is what `sigma` measures).
+- The misfit is a training-data fit of all 74 districts, and the reviser sees district names in the diagnostics,
+  so the search can overfit these districts; the out-of-sample comparison in `report.R` is the check.
+- Districts share droughts and other shocks, so districts are not independent tests.
 
-## If something goes wrong with Ollama
-
-- **"Connection refused" or "Failed to connect to localhost:11434":** Ollama isn't running. Start it from the Start menu.
-- **Out of memory, or very slow:** in `config.R` set `OLLAMA_NUM_CTX <- 32768` and `WEB_SEARCH_MAX_USES <- 8`. Close other heavy programs. Then start a new run by changing `OUT_DIR`; don't mix settings within one run.
-- **The model's JSON is invalid:** the script retries 3 times by itself. If it keeps failing, look at `raw_response.txt` in the newest folder under `runs/run01/evals/`.
-
-## How it matches your existing model
-
-- **Likelihood.** It is exactly `no_pooling_LLM_informed_priors_monthly.stan`: the same mean, the same variance, and the same fixed `pop_u5_ref` per district. The first observation comes from the latent P0 ~ lognormal(log 2000, 2). The marginal likelihood integrates over (p, gamma, omega, P0).
-- **Training data.** The first 7 rounds (2017-7 to 2020-7). The test is 2021-1 and 2021-7, as in your LLO-2.
-- **Test.** As in `.get_llo2_preds_tv`: the posterior from the 7 training points only; P_8 is predicted from the observed P_7, and P_9 from the observed P_8.
-- **Rab Dhuure.** Its three missing rounds (2018-7, 2019-1, 2019-7) stay missing, and the transitions that touch them are skipped. Your script fills them with the mean of all its observed rounds, which includes the two test rounds.
-
-## What happens, step by step
-
-1. **Noise check.** The starting prompt is scored 5 times. The spread tells the script how much a score moves by chance.
-2. **Scoring a prompt.**
-   - The LLM returns Beta priors for all 74 districts.
-   - For each district, the script computes the log marginal likelihood of its 7 training points.
-   - score = −sum + (tokens + 1) × ln(V + 1). Lower is better.
-3. **Loop.**
-   - The reviser LLM sees the current best prompt, its score, the history, and the worst-fitting districts. It rewrites only the marked blocks.
-   - A revision is rejected if it uses outcome terms or names a district.
-   - The new prompt is scored and is kept only if it is better by more than chance.
-   - The loop stops after 3 revisions in a row without improvement, or after 20 revisions.
-4. **Final choice.** The 3 best prompts are re-scored 3 more times each, and the lowest average wins.
-
-The marginal likelihood is computed by importance sampling around the posterior mode. On your data it matched a 4-million-draw brute-force estimate to within 0.01 to 0.02 nats. The settings in section 6 of `config.R` change only its precision. `PATIENCE`, `T_MAX`, `N_CALIB` and `N_FINAL_*` change only how hard the search works. None of these enter the objective.
+`runs/dry_run/` holds output from an earlier version of this code; `runs/pilot_old_counts/` the old test run.

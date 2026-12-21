@@ -1,0 +1,10 @@
+{
+  "change_summary": "I kept the extraction block empty and focused the guidance on sustained treatment reach, household purchasing power, and synchronized seasonal shocks. Shared baselines and broader priors under weak evidence limit overconfidence.",
+  "blocks": {
+    "extract": "",
+    "p_factors": "Delayed or interrupted care lowers p; sustained treatment reach among vulnerable children raises it. Facility presence alone does not establish reach. Faster fatal progression can also raise p.",
+    "gamma_factors": "Persistent food unaffordability, limited dietary diversity, recurrent infection, and deprivation among displaced households raise γ. Reliable access to affordable, diverse foods lowers it.",
+    "omega_factors": "Seasonal swings in food stocks, purchasing power, infection, or aid access raise ω when they affect vulnerable households together. Reliable household buffers lower ω; steady hardship raises γ instead.",
+    "prior_guidance": "Start from shared baselines. Weight evidence by its reach among vulnerable children across the district. Keep shifts modest and priors broad when evidence is sparse or conflicting."
+  }
+}

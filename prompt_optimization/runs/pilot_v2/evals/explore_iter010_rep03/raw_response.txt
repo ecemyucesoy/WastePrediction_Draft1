@@ -1,0 +1,389 @@
+{
+  "filename": "priors_llm.json",
+  "prior_calibration": {
+    "period": "2017–2021",
+    "reference_means": {"p": 0.2, "gamma": 0.006, "omega": 0.003},
+    "interpretation": "These are elicited priors, not empirical parameter estimates. The common reference for p represents a monthly exit probability of 0.20, or a five-month mean duration at that fixed probability. The references for gamma and omega represent 6 new episodes per 1,000 under-five children per month and a total monthly arrival standard deviation of 3 per 1,000, respectively. These numerical anchors are judgment calls; the contextual evidence supports the direction of adjustments more strongly than their magnitude.",
+    "evidence_to_prior": "District centres are adjusted separately for reachable recovery options, persistent food and water gaps, and synchronized disruptions. Where evidence is predominantly regional or a district's mix of households is uncertain, lower Beta concentration leaves more room for alternatives rather than raising omega. Town-based services are not assumed to reach all surrounding settlements. No district receives an upward p adjustment for presumed fatal exits.",
+    "recommended_check": "Before fitting, simulate monthly arrivals and six-month transitions with district under-five populations. Test sensitivity to halving and doubling the elicited gamma and omega anchors, and to alternative p anchors corresponding to shorter and longer episode duration. If modelling arrivals explicitly as a bounded fraction X, check joint prior draws against Var(X) <= E(X) * (1 - E(X)); independent Beta marginals do not enforce that constraint.",
+    "sources": {
+      "livelihoods": "FSNAU baseline archive and the joint FSNAU–FEWS NET 2015 district-overlay map and 2016 livelihood profiles provide the livelihood assignments and household food, income and substitution pathways. The joint products are one evidence base, not independent corroboration. The supplied FSNAU Tools URL was inaccessible; the baseline archive and FEWS NET map page were used instead. ([]())",
+      "seasons": "FSNAU and FEWS NET contextual sections on rainfall, harvests, markets, river levels and transport were used across 2017–2021 to distinguish recurring mechanisms from individual events. Where mixed releases could not be cleanly separated, the alternatives were food-security alerts, climate and agriculture sections of quarterly briefs, and separately identifiable outlook passages. FSNAU nutrition survey reports were not used. ([fsnau.org](https://fsnau.org/in-focus/somalia-food-security-outlook-october-2017-may-2018?utm_source=openai))",
+      "care": "The 2016 Ministry of Health/WHO service-readiness assessment and WHO country strategy provide regional and urban–rural context. Period-specific MSF programme descriptions inform documented care pathways in selected towns. Comparable district-wide CMAM coverage and case-specific fatal-exit data were not available for all 74 districts; facility readiness, referral, distance and transport were used as proxies, not as treatment coverage or exit rates. ([data-archive.hhfa.online](https://data-archive.hhfa.online/index.php/catalog/130/study-description?utm_source=openai))",
+      "access": "OCHA's 2020 access section, June 2021 bulletin and 2021 annual access discussion describe road, flood and conflict barriers. The Somali National News Agency reproduction of OCHA's third-quarter 2021 overview supplements district detail for Waajid and Bulo Burto. ([ecoi.net](https://www.ecoi.net/en/file/local/2023244/Somalia%20Humanitarian%20Response%20Plan%20-%20Humanitarian%20Programme%20Cycle%202020%20%28Issued%20January%202020%29.pdf?utm_source=openai#page=32))",
+      "displacement": "UNHCR PRMN was used for movements, not resident stocks; CCCM site verifications and IOM's December 2021 analysis using earlier baseline data were used for hosting patterns. Regional flow figures were not assigned wholesale to individual districts, and a missing site count was not treated as evidence of no hosting. ([data.unhcr.org](https://data.unhcr.org/en/dataviz/1?utm_source=openai))"
+    }
+  },
+  "districts": [
+    {
+      "district": "Adan Yabaal",
+      "reasoning": "Rainfed cowpeas and livestock provide food and sale income, but households with few animals depend on staple purchases; scattered settlements and insecure routes make local care harder to reach. Failed Gu or Deyr rains can cut both farm work and milk availability, while the limited coastal livelihood strip offers a substitute to only some households.",
+      "p": {"a": 2.25, "b": 12.75}, "gamma": {"a": 2.4, "b": 297.6}, "omega": {"a": 2.0, "b": 498.0}
+    },
+    {
+      "district": "Afgooye",
+      "reasoning": "Irrigated crops, farm work and trade with Mogadishu offer alternatives in ordinary months, but land-poor and displaced households depend more on cash purchases. Town and capital-area referral options support exits where roads are usable, although access is uneven outside the town. Shabelle flooding can interrupt farm wages, road trade and access to safe water at the same time. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=190))",
+      "p": {"a": 3.8, "b": 16.2}, "gamma": {"a": 3.75, "b": 496.25}, "omega": {"a": 4.0, "b": 796.0}
+    },
+    {
+      "district": "Afmadow",
+      "reasoning": "Cattle and goat products, animal sales and some marginal sorghum production support food access, but poorer herders have little livestock to sell when milk is scarce. Town-based care is a plausible option for settled families, less so for mobile herders facing long journeys. Dry spells affect water costs, cattle milk and the purchasing power of herd sales together. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=164))",
+      "p": {"a": 2.55, "b": 12.45}, "gamma": {"a": 3.5, "b": 496.5}, "omega": {"a": 3.6, "b": 796.4}
+    },
+    {
+      "district": "Baardheere",
+      "reasoning": "Juba pump irrigation and livestock give households two food and income sources, but farm labourers and families with small herds still rely on purchased staples. Documented visiting child-health support provides a recovery pathway, but does not establish continuous access in outlying villages. Flood peaks and low river stages can both interrupt production, wages and transport. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=164))",
+      "p": {"a": 3.6, "b": 16.4}, "gamma": {"a": 3.5, "b": 496.5}, "omega": {"a": 4.4, "b": 795.6}
+    },
+    {
+      "district": "Badhaadhe",
+      "reasoning": "Cattle milk, small-stock sales and coastal maize or fishing provide different options, but remote households cannot readily switch among them or reach town-based care. Dry spells can reduce milk and rainfed food simultaneously, while rough seas limit fishing for coastal households rather than for the whole district.",
+      "p": {"a": 1.8, "b": 10.2}, "gamma": {"a": 2.16, "b": 297.84}, "omega": {"a": 1.9, "b": 498.1}
+    },
+    {
+      "district": "Baki",
+      "reasoning": "West Golis herding and access to Awdal's crop markets give families milk and purchased-grain options, although poorer households remain exposed to water and transport costs. Town or Borama referral is a plausible fallback for connected villages, not for all mobile families. Herd movement and grain supplied from adjoining farming areas should partly cushion local dry-season swings.",
+      "p": {"a": 2.55, "b": 12.45}, "gamma": {"a": 1.74, "b": 298.26}, "omega": {"a": 1.4, "b": 498.6}
+    },
+    {
+      "district": "Balcad",
+      "reasoning": "Irrigated crops, cowpeas and access to larger markets diversify ordinary food supply, though daily labourers cannot always afford substitutes. Balcad town and the Mogadishu corridor offer referral options, with more difficult access for rural and mobile households. When the Shabelle floods, lowland households can lose farm income and passable roads together; inland households are less directly exposed. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=190))",
+      "p": {"a": 3.8, "b": 16.2}, "gamma": {"a": 3.25, "b": 496.75}, "omega": {"a": 3.8, "b": 796.2}
+    },
+    {
+      "district": "Banadir",
+      "reasoning": "Mogadishu's diversified markets, employment and referral services provide more recovery options, but costs and travel still separate many informal settlements from that care. Displaced households with insecure tenure and irregular wages cannot consistently turn abundant market supply into affordable diets or safe water. New arrivals and evictions can disrupt incomes and services together, although diverse supply routes buffer citywide shortages. ([moh.gov.so](https://moh.gov.so/so/wp-content/uploads/2024/08/Somalia-SARA-Report-2016.pdf?utm_source=openai#page=86))",
+      "p": {"a": 6.25, "b": 18.75}, "gamma": {"a": 4.0, "b": 496.0}, "omega": {"a": 3.6, "b": 796.4}
+    },
+    {
+      "district": "Bandarbeyla",
+      "reasoning": "Coastal fishing and goat herding give some households two sources of food and cash, but scattered settlements face long journeys for referral and for staple purchases. Rough-sea months constrain fishing, while forage shortages constrain inland milk and sales; the two disruptions do not reach every household at the same time. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=114))",
+      "p": {"a": 1.8, "b": 10.2}, "gamma": {"a": 1.95, "b": 298.05}, "omega": {"a": 1.65, "b": 498.35}
+    },
+    {
+      "district": "Baraawe",
+      "reasoning": "Coastal fishing and trade supplement rainfed maize and irrigated farming in the hinterland, although this diversity is less useful to households without land, boats or steady wages. Town-based care is an option, but rural travel and supply barriers limit the expected recovery advantage. Rain and river disruptions can hit farms and roads together, while fishing and town trade buffer part of the district. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=190))",
+      "p": {"a": 2.55, "b": 12.45}, "gamma": {"a": 3.35, "b": 496.65}, "omega": {"a": 3.3, "b": 796.7}
+    },
+    {
+      "district": "Baydhaba",
+      "reasoning": "The sorghum economy supplies food and wages, and Bay Regional Hospital provides a documented recovery pathway, though insecure rural routes and costs limit who can use it. Long-standing displaced settlements include families with little land and unstable purchasing power. Poor rains can reduce grain supply and wages while drawing more households into town, where trade and assistance partly absorb the shock. ([msf.org](https://www.msf.org/addressing-health-needs-women-and-children-baidoa-somalia?utm_source=openai))",
+      "p": {"a": 4.4, "b": 15.6}, "gamma": {"a": 4.25, "b": 495.75}, "omega": {"a": 4.0, "b": 796.0}
+    },
+    {
+      "district": "Belet Weyne",
+      "reasoning": "Shabelle irrigation and urban trade provide crop, wage and market options, and the town offers referral routes that are harder to reach from outlying or displaced settlements. Households in flood-prone areas face persistent water and sanitation constraints despite those options. Recurring river peaks can displace families and cut crop earnings, transport and safe water together, supporting a comparatively high omega. ([fsnau.org](https://fsnau.org/downloads/SOMALIA-Alert-05112018.pdf?utm_source=openai#page=1))",
+      "p": {"a": 4.4, "b": 15.6}, "gamma": {"a": 3.75, "b": 496.25}, "omega": {"a": 4.8, "b": 795.2}
+    },
+    {
+      "district": "Belet Xaawo",
+      "reasoning": "Border commerce adds bought-food and wage options to livestock and marginal sorghum, but poor households cannot count on either steady cash or affordable cross-border care. Town services offer a fallback when reachable. Interruptions to border trade and transport can cut incomes as prices rise, while local trade and kin support can cushion some households. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=164))",
+      "p": {"a": 2.85, "b": 12.15}, "gamma": {"a": 2.22, "b": 297.78}, "omega": {"a": 2.05, "b": 497.95}
+    },
+    {
+      "district": "Berbera",
+      "reasoning": "Port trade, wages and imported staples give settled households alternatives to Guban herding, and town services make referral more feasible than in remote coastal districts. Water costs and distance still constrain mobile households. Seasonal grazing and livestock trade affect rural earnings, but port supply and non-herding work buffer district-wide swings. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=24))",
+      "p": {"a": 5.75, "b": 19.25}, "gamma": {"a": 2.35, "b": 497.65}, "omega": {"a": 1.8, "b": 798.2}
+    },
+    {
+      "district": "Borama",
+      "reasoning": "Market employment and nearby northwestern crop and livestock production give households alternatives to any one food source, and Borama offers more accessible town-based referral than scattered Awdal settlements. Poor rural households still face transport costs. A poor Gu or Karan harvest reduces rural income and stocks, but town commerce and grain brought from elsewhere moderate the common swing. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 6.0, "b": 19.0}, "gamma": {"a": 2.2, "b": 497.8}, "omega": {"a": 1.8, "b": 798.2}
+    },
+    {
+      "district": "Bossaso",
+      "reasoning": "Port imports, trade and town services give households more food and care options than in remote Bari, but displaced families reliant on casual work may still lack safe water or money for food and transport. Port supply and diverse livelihoods buffer drought effects for many residents, while irregular work and new arrivals can strain settlement services. ([data.unhcr.org](https://data.unhcr.org/en/situations/cccm_somalia?utm_source=openai))",
+      "p": {"a": 5.75, "b": 19.25}, "gamma": {"a": 3.25, "b": 496.75}, "omega": {"a": 2.6, "b": 797.4}
+    },
+    {
+      "district": "Bu'aale",
+      "reasoning": "Juba farming and livestock produce food locally, but households without land or herds rely on wages and purchases in a persistently access-constrained region. Local care may exist, but reliable resupply and onward referral cannot be assumed. River flooding can interrupt crops, farm wages and roads at once, and alternative supplies may not be affordable. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=190))",
+      "p": {"a": 1.68, "b": 10.32}, "gamma": {"a": 4.25, "b": 495.75}, "omega": {"a": 4.4, "b": 795.6}
+    },
+    {
+      "district": "Bulo Burto",
+      "reasoning": "Shabelle pump irrigation and surrounding livestock provide some local food, but sustained road isolation makes bought supplies and onward referral less dependable without implying local providers are absent. River peaks can disrupt work and routes together, and interruption of alternative deliveries compounds the shock. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 2.1, "b": 12.9}, "gamma": {"a": 4.05, "b": 495.95}, "omega": {"a": 4.25, "b": 795.75}
+    },
+    {
+      "district": "Burco",
+      "reasoning": "The livestock market, urban services and Togdheer agropastoral belt provide care, work, milk and grain options, but households without herd assets or dependable wages have fewer fallbacks. Dry seasons can depress milk and livestock income and reduce local crop supply, while town commerce and imported food moderate those swings for households that retain purchasing power. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 5.75, "b": 19.25}, "gamma": {"a": 2.8, "b": 497.2}, "omega": {"a": 2.7, "b": 797.3}
+    },
+    {
+      "district": "Burtinle",
+      "reasoning": "Hawd herders rely on milk and animal sales to buy grain, with the trunk-road market a fallback for those able to travel; mobile households face longer trips for care than settled ones. Seasonal water shortages and pasture decline reduce milk and earnings across herding families, although herd movement and road trade offset some local losses.",
+      "p": {"a": 2.7, "b": 12.3}, "gamma": {"a": 2.01, "b": 297.99}, "omega": {"a": 1.85, "b": 498.15}
+    },
+    {
+      "district": "Buuhoodle",
+      "reasoning": "Hawd herding supplies milk and sale income, but small-herd families depend on buying grain and water. Town care and cross-border links are possible substitutes, though mobility and insecurity make referral uneven. Dry-season grazing stress is shared across herders, and transport disruptions can remove some of the market buffer.",
+      "p": {"a": 1.92, "b": 10.08}, "gamma": {"a": 2.13, "b": 297.87}, "omega": {"a": 1.95, "b": 498.05}
+    },
+    {
+      "district": "Buur Hakaba",
+      "reasoning": "Rainfed sorghum and livestock support own food and wages, but households with little land or stock must buy food between harvests. Town care and referral toward Baydhaba are plausible, yet transport costs and regional access constraints reduce their reach. Late rains can cut planting work and cereal stocks together; herd sales are a better buffer for asset-owning families. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 2.55, "b": 12.45}, "gamma": {"a": 3.55, "b": 496.45}, "omega": {"a": 3.5, "b": 796.5}
+    },
+    {
+      "district": "Cabudwaaq",
+      "reasoning": "Hawd livestock products and cross-border purchases support ordinary food access, but families with small herds have little sale income left after buying water. The town offers a care option for settled households, while mobile families can be far from referral. Rangeland shocks affect milk and purchasing power together, though herd movement and cross-border supply provide some relief.",
+      "p": {"a": 2.7, "b": 12.3}, "gamma": {"a": 2.1, "b": 297.9}, "omega": {"a": 1.9, "b": 498.1}
+    },
+    {
+      "district": "Cadaado",
+      "reasoning": "Town commerce supplements Hawd and Addun livestock income, with better access to food and primary care for settled households than for mobile or newly displaced families. Purchased grain is a fallback only while wages or animal sales cover its cost. Wider pasture failure can depress milk and sales and bring families into town, but corridor trade limits the common swing.",
+      "p": {"a": 3.0, "b": 12.0}, "gamma": {"a": 2.04, "b": 297.96}, "omega": {"a": 1.75, "b": 498.25}
+    },
+    {
+      "district": "Cadale",
+      "reasoning": "Cowpea cultivation, small-stock herding and coastal fishing can substitute for one another for households with access to multiple assets, but grain purchases remain important. Scattered settlement raises the travel cost of care. Poor crop rains and rough-season fishing losses reach different groups, limiting how much of the district swings together. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=114))",
+      "p": {"a": 1.92, "b": 10.08}, "gamma": {"a": 2.04, "b": 297.96}, "omega": {"a": 1.65, "b": 498.35}
+    },
+    {
+      "district": "Caluula",
+      "reasoning": "East Golis goats, fishing and frankincense earnings diversify food and cash sources, but remote villages depend on bought staples and face long overland journeys for referral. Sea conditions and rangeland dryness affect different activities and settlements, leaving some substitution when one source fails. ([fsnau.org](https://fsnau.org/in-focus/east-golis-frankincens-goat-and-fishing-livelihood-zone-baseline-report?utm_source=openai))",
+      "p": {"a": 1.68, "b": 10.32}, "gamma": {"a": 1.92, "b": 298.08}, "omega": {"a": 1.55, "b": 498.45}
+    },
+    {
+      "district": "Caynabo",
+      "reasoning": "Northern Inland herders depend on goats, sheep and purchased grain, with roadside markets and town care more reachable for settled families than for distant grazing households. Dry spells reduce milk and sale income while water costs rise, but livestock movement and corridor trade can offset part of the local shock.",
+      "p": {"a": 2.55, "b": 12.45}, "gamma": {"a": 1.95, "b": 298.05}, "omega": {"a": 1.75, "b": 498.25}
+    },
+    {
+      "district": "Ceel Afweyn",
+      "reasoning": "East Golis and Northern Inland livelihoods offer goats and, in parts of the district, frankincense earnings, but dispersed households still depend on staple purchases and travel for referral. Variable water and grazing conditions can depress milk and sales across herding households, while resin income and movement to other grazing areas offer partial substitutes. ([fsnau.org](https://fsnau.org/in-focus/east-golis-frankincens-goat-and-fishing-livelihood-zone-baseline-report?utm_source=openai))",
+      "p": {"a": 1.92, "b": 10.08}, "gamma": {"a": 2.07, "b": 297.93}, "omega": {"a": 1.75, "b": 498.25}
+    },
+    {
+      "district": "Ceel Barde",
+      "reasoning": "In northern Bakool, livestock sales and milk are more dependable than local cereal production, leaving small-herd households reliant on purchased grain. Settled families can seek local care, but remote grazing communities face costly transport and uncertain referral. Water scarcity can simultaneously raise expenses and reduce milk and animal-sale income; livestock movement is the main partial buffer. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 1.8, "b": 10.2}, "gamma": {"a": 2.28, "b": 297.72}, "omega": {"a": 1.95, "b": 498.05}
+    },
+    {
+      "district": "Ceel Buur",
+      "reasoning": "Cowpea farming and Addun herding offer food and sale income, but thin local markets and expensive journeys limit substitutes and access to referral. Poor households cannot assume they can sell stock to buy grain when rains fail because crop work, milk and herd value can fall together. Persistent travel barriers lower expected recovery even outside bad seasons. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 1.68, "b": 10.32}, "gamma": {"a": 2.55, "b": 297.45}, "omega": {"a": 2.1, "b": 497.9}
+    },
+    {
+      "district": "Ceel Dheere",
+      "reasoning": "Cowpeas, livestock and fishing provide some dietary and income substitution, but many inland or low-asset households cannot draw on all three. Distance and insecurity constrain referral without establishing that local care is absent. Poor rains affect inland farms and herds, while rough seas affect coastal earnings, so the disruptions only partly coincide at district scale. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=114))",
+      "p": {"a": 1.68, "b": 10.32}, "gamma": {"a": 2.4, "b": 297.6}, "omega": {"a": 1.95, "b": 498.05}
+    },
+    {
+      "district": "Ceel Waaq",
+      "reasoning": "Southern Inland herding and marginal sorghum provide milk and some grain, but staple buying and water expenses weigh on low-asset families. Border-town services and trade are options for households close to town rather than dependable fallbacks for all mobile groups. Failed rains can weaken herd income as water costs rise, leaving less cash even if imported grain remains available. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=164))",
+      "p": {"a": 1.92, "b": 10.08}, "gamma": {"a": 2.28, "b": 297.72}, "omega": {"a": 1.95, "b": 498.05}
+    },
+    {
+      "district": "Ceerigaabo",
+      "reasoning": "The regional town offers market work and referral options, while East Golis goats and frankincense give rural households additional ways to buy food. Mountain travel and transport costs limit that access for scattered households. Dry-season shortages affect herders more directly than town traders, and resin income need not fall in step with milk supply. ([fsnau.org](https://fsnau.org/in-focus/east-golis-frankincens-goat-and-fishing-livelihood-zone-baseline-report?utm_source=openai))",
+      "p": {"a": 4.0, "b": 16.0}, "gamma": {"a": 2.7, "b": 497.3}, "omega": {"a": 2.4, "b": 797.6}
+    },
+    {
+      "district": "Dhuusamarreeb",
+      "reasoning": "Town trade and services supplement Hawd and Addun livestock livelihoods, and documented programme activity adds a possible recovery pathway without guaranteeing rural coverage. Families with small herds or unstable wage income still struggle to buy food and water. Dry-season livestock losses and displacement pulses can strain the same markets and services, though town earnings provide some buffer. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 4.2, "b": 15.8}, "gamma": {"a": 3.35, "b": 496.65}, "omega": {"a": 3.1, "b": 796.9}
+    },
+    {
+      "district": "Diinsoor",
+      "reasoning": "Sorghum, crop labour and livestock sustain the local economy, but poor households have thin grain reserves and fewer assets to sell when food must be bought. Local care is a possible fallback, while regional access constraints limit confidence in resupply and onward referral. Delayed rains hit farm wages and food stocks together; herd sales cushion mainly families that still have saleable animals. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 2.25, "b": 12.75}, "gamma": {"a": 3.85, "b": 496.15}, "omega": {"a": 3.8, "b": 796.2}
+    },
+    {
+      "district": "Doolow",
+      "reasoning": "Juba-side cultivation and border commerce diversify food supply, and documented programme presence adds a local recovery option. Long-standing displaced settlements include households with limited land and irregular wages, so nearby food and services are not necessarily affordable. River-related disruption and arrivals from drought-affected areas can jointly strain jobs, water and services. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 4.4, "b": 15.6}, "gamma": {"a": 4.0, "b": 496.0}, "omega": {"a": 4.1, "b": 795.9}
+    },
+    {
+      "district": "Eyl",
+      "reasoning": "Fishing and pastoralism provide food and earnings, but coastal families without fishing assets and inland families with few animals depend on expensive purchases. Local primary care is a possible route, with onward referral less practical from remote settlements. Seasonal fishing interruptions and dry-season herd stress affect partly different groups, so they need not add up to a large district-wide swing. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=114))",
+      "p": {"a": 1.92, "b": 10.08}, "gamma": {"a": 1.95, "b": 298.05}, "omega": {"a": 1.65, "b": 498.35}
+    },
+    {
+      "district": "Gaalkacyo",
+      "reasoning": "The trading centre has documented referral and outreach capacity, but distance, cost and the city's divided service catchments limit who can benefit. Long-standing displaced households reliant on casual income have less reliable access to food and water than residents with stable work or transfers. Inflow pulses and regional livestock shocks can hit poor households together, with corridor trade and urban services buffering part of the effect. ([msf.org](https://www.msf.org/malnutrition-tb-responding-needs-central-somalia?utm_source=openai))",
+      "p": {"a": 5.75, "b": 19.25}, "gamma": {"a": 3.65, "b": 496.35}, "omega": {"a": 3.4, "b": 796.6}
+    },
+    {
+      "district": "Galdogob",
+      "reasoning": "Hawd herding and border commerce support milk, livestock sales and purchased food, though small herds and water expenses limit dietary options. Town care and referral toward Gaalkacyo are more usable for settled than mobile households. Dry spells synchronize losses of milk and purchasing power, but cross-border supply and herd movement provide partial alternatives.",
+      "p": {"a": 2.7, "b": 12.3}, "gamma": {"a": 1.95, "b": 298.05}, "omega": {"a": 1.7, "b": 498.3}
+    },
+    {
+      "district": "Garbahaarey",
+      "reasoning": "Livestock and marginal sorghum support food and earnings, but weak own-grain production leaves poor households dependent on purchased staples. Documented periodic child-health support offers a fallback without establishing continuous rural coverage. Seasonal shortfalls in water, milk and farm work can coincide, and unreliable transport limits the benefit of alternative markets. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=164))",
+      "p": {"a": 2.55, "b": 12.45}, "gamma": {"a": 3.75, "b": 496.25}, "omega": {"a": 3.4, "b": 796.6}
+    },
+    {
+      "district": "Garoowe",
+      "reasoning": "Trade, government employment and urban care provide alternatives to livestock income and distant referral, yet casual workers and families in long-standing displacement sites cannot use those options equally. Food can generally be brought from outside the district, but drought-related arrivals and competition for work can still weaken purchasing power among poorer households. ([fsnau.org](https://fsnau.org/downloads/Garowe-Urban-Baseline-Profile-May-2012.pdf?utm_source=openai#page=5))",
+      "p": {"a": 6.0, "b": 19.0}, "gamma": {"a": 2.9, "b": 497.1}, "omega": {"a": 2.4, "b": 797.6}
+    },
+    {
+      "district": "Gebiley",
+      "reasoning": "Northwestern sorghum and maize production, livestock and access to the Hargeysa trade corridor provide alternatives to purchased food and give settled households a more practical route to referral. Poor Gu or Karan rains can reduce stocks and farm work at the same time, but outside grain and livestock income partly buffer the seasonal losses. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 4.4, "b": 15.6}, "gamma": {"a": 2.3, "b": 497.7}, "omega": {"a": 2.3, "b": 797.7}
+    },
+    {
+      "district": "Hargeysa",
+      "reasoning": "Regional referral services, diverse employment and several staple supply channels improve recovery and food options for many households. Long-standing displacement sites have poorer access to stable earnings and services, so the citywide food advantage does not apply equally. Rental and food-price pressures can reach poor households together, but diversified employment and supply routes limit how much the whole district moves in step. ([response.reliefweb.int](https://response.reliefweb.int/somalia/gender-based-violence/maps?utm_source=openai))",
+      "p": {"a": 6.5, "b": 18.5}, "gamma": {"a": 2.65, "b": 497.35}, "omega": {"a": 2.0, "b": 798.0}
+    },
+    {
+      "district": "Hobyo",
+      "reasoning": "Addun herding and Coastal Deeh fishing provide milk, fish and sale income, but distant settlements and transport costs limit access to food markets and dependable referral. Rough-sea periods cut earnings for fishing households, while poor rains affect inland herders; the different timing and reach keep the district-wide swing below that of a repeatedly flooded river corridor. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=114))",
+      "p": {"a": 1.92, "b": 10.08}, "gamma": {"a": 2.07, "b": 297.93}, "omega": {"a": 1.75, "b": 498.25}
+    },
+    {
+      "district": "Iskushuban",
+      "reasoning": "Goats and sheep, with resin or fishing income in some parts, offer alternatives for buying grain, though households in remote inland or coastal settlements face long journeys for referral. Dry spells can simultaneously reduce milk and increase water costs across inland communities, while coastal and resin earnings provide a partly independent buffer. ([fsnau.org](https://fsnau.org/in-focus/east-golis-frankincens-goat-and-fishing-livelihood-zone-baseline-report?utm_source=openai))",
+      "p": {"a": 1.92, "b": 10.08}, "gamma": {"a": 2.04, "b": 297.96}, "omega": {"a": 1.8, "b": 498.2}
+    },
+    {
+      "district": "Jalalaqsi",
+      "reasoning": "Shabelle pump irrigation, livestock and local markets support food and income in ordinary months, but land-poor workers rely on paid work and purchased staples. Town care may be available, while onward referral depends on usable routes. High or low river stages can interrupt irrigation and employment, with flooding also making market and care journeys harder. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 2.4, "b": 12.6}, "gamma": {"a": 3.75, "b": 496.25}, "omega": {"a": 4.3, "b": 795.7}
+    },
+    {
+      "district": "Jamaame",
+      "reasoning": "Lower Juba irrigation produces maize and other crops, but land-poor workers depend on farm wages and do not necessarily benefit from production diversity. Travel and supply constraints limit reliable referral even if some local care remains. Recurrent flooding can cut crops, wages and access to safe water and roads together for riverine communities. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=190))",
+      "p": {"a": 2.1, "b": 12.9}, "gamma": {"a": 4.1, "b": 495.9}, "omega": {"a": 4.6, "b": 795.4}
+    },
+    {
+      "district": "Jariiban",
+      "reasoning": "Addun herders rely on milk and livestock sales to buy staples, with fishing an alternative only in the coastal strip. Dispersed mobile households face long referral journeys and often need cash for water as well as food. Dry-season pasture decline affects many inland families, but fishing and migration reduce how uniformly the shock reaches the district. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=114))",
+      "p": {"a": 1.8, "b": 10.2}, "gamma": {"a": 2.13, "b": 297.87}, "omega": {"a": 1.85, "b": 498.15}
+    },
+    {
+      "district": "Jilib",
+      "reasoning": "Irrigated maize, cowpeas and cash crops create a broad local food supply, but land-poor households depend on wages and markets under persistent access constraints. Local care is not assumed absent; the main downward adjustment to p is for hard-to-rely-on referral and resupply. Flooding can disrupt work, transport and water quality together, even where crops are productive in ordinary months. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=190))",
+      "p": {"a": 1.56, "b": 10.44}, "gamma": {"a": 4.4, "b": 495.6}, "omega": {"a": 4.6, "b": 795.4}
+    },
+    {
+      "district": "Jowhar",
+      "reasoning": "Irrigated farming, the sorghum hinterland and town commerce diversify ordinary food access; town referral is an advantage, although rural families cannot always reach it. Land-poor households remain reliant on crop wages and affordable water. Recurring Shabelle floods can cut transport and agricultural income and displace families simultaneously. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=190))",
+      "p": {"a": 4.0, "b": 16.0}, "gamma": {"a": 3.5, "b": 496.5}, "omega": {"a": 4.6, "b": 795.4}
+    },
+    {
+      "district": "Kismaayo",
+      "reasoning": "Port trade, fishing, urban work and referral services provide alternatives to livestock and crop income, but households in long-standing displaced settlements face less stable earnings and access to basic services. Changes in arrivals and regional trade or farm income can strain poorer households together. Imported food and a wider range of city jobs buffer the district without eliminating affordability problems. ([data.unhcr.org](https://data.unhcr.org/en/situations/cccm_somalia?utm_source=openai))",
+      "p": {"a": 5.75, "b": 19.25}, "gamma": {"a": 3.6, "b": 496.4}, "omega": {"a": 3.25, "b": 796.75}
+    },
+    {
+      "district": "Kurtunwaarey",
+      "reasoning": "Irrigated maize and farm wages support riverine households, with livestock income inland, but low-asset households have difficulty replacing lost wages or reaching referral over insecure routes. Shabelle flooding can disrupt lowland cropping and transport at once, while inland herds provide a substitute mainly to owners rather than to landless labourers. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=190))",
+      "p": {"a": 1.68, "b": 10.32}, "gamma": {"a": 4.1, "b": 495.9}, "omega": {"a": 4.2, "b": 795.8}
+    },
+    {
+      "district": "Laas Caanood",
+      "reasoning": "The Sool trading town provides food markets and a documented service presence for settled families, but dispersed goat and sheep herders have longer care journeys. Purchased grain and water remain burdens for households with few saleable animals. In 2017–2021, shared rangeland stress could reduce herd income and milk, while corridor trade and town livelihoods partly buffered this. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 4.0, "b": 16.0}, "gamma": {"a": 3.1, "b": 496.9}, "omega": {"a": 2.8, "b": 797.2}
+    },
+    {
+      "district": "Laasqoray",
+      "reasoning": "East Golis goats, resin and fishing can provide separate food and income sources, but distance and terrain limit routine access to referral and markets for scattered families. Weather that interrupts coastal fishing or road travel does not necessarily reduce all upland earnings at the same time, leaving some scope for substitution. ([fsnau.org](https://fsnau.org/in-focus/east-golis-frankincens-goat-and-fishing-livelihood-zone-baseline-report?utm_source=openai))",
+      "p": {"a": 1.8, "b": 10.2}, "gamma": {"a": 1.98, "b": 298.02}, "omega": {"a": 1.55, "b": 498.45}
+    },
+    {
+      "district": "Lughaye",
+      "reasoning": "Guban herding provides milk and sale income but little own grain, so poor households remain reliant on staple purchases; remote coastal settlements face long care journeys. Winter Xays moisture can improve grazing, while prolonged dry periods raise water costs and depress milk across herding families. Herd movement is a fallback, but does not restore nearby care. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 1.8, "b": 10.2}, "gamma": {"a": 2.1, "b": 297.9}, "omega": {"a": 1.85, "b": 498.15}
+    },
+    {
+      "district": "Luuq",
+      "reasoning": "Pump irrigation and livestock give households distinct food and income sources, while town services offer a closer care option than for scattered river and grazing settlements. Families without land or animals remain dependent on seasonal farm work and purchases. High water can cut road access and wages together, while low water can remove an off-season farming fallback. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 2.85, "b": 12.15}, "gamma": {"a": 3.5, "b": 496.5}, "omega": {"a": 4.1, "b": 795.9}
+    },
+    {
+      "district": "Marka",
+      "reasoning": "Coastal trade and fishing complement irrigated crops and agricultural work, but land-poor and displaced households are more dependent on what wages can buy. Town care offers an exit pathway, while persistent access constraints limit referral from some rural settlements. Flooding can disrupt riverine wages and roads together, with coastal livelihoods buffering some but not all households. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=190))",
+      "p": {"a": 3.6, "b": 16.4}, "gamma": {"a": 3.7, "b": 496.3}, "omega": {"a": 3.7, "b": 796.3}
+    },
+    {
+      "district": "Owdweyne",
+      "reasoning": "Togdheer agropastoral households use grain production and livestock products, while Hawd households depend more on herd sales and purchased food. Local services and referral toward Burco are less reachable for mobile households. Poor rains reduce local grain and milk together for some families, but trade and moving stock moderate the district-wide swing. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 2.55, "b": 12.45}, "gamma": {"a": 1.92, "b": 298.08}, "omega": {"a": 1.7, "b": 498.3}
+    },
+    {
+      "district": "Qandala",
+      "reasoning": "Goats, frankincense and fishing provide several ways to earn cash, but families in rugged coastal and mountain settlements buy most staples and face costly referral travel. Fishing interruptions and drought affect partly different groups, while resin sales can cushion households with access to producing stands. ([fsnau.org](https://fsnau.org/in-focus/east-golis-frankincens-goat-and-fishing-livelihood-zone-baseline-report?utm_source=openai))",
+      "p": {"a": 1.68, "b": 10.32}, "gamma": {"a": 2.04, "b": 297.96}, "omega": {"a": 1.6, "b": 498.4}
+    },
+    {
+      "district": "Qansax Dheere",
+      "reasoning": "Higher-potential sorghum fields coexist with lower-potential agropastoral areas, so households have unequal access to grain stocks, milk and livestock-sale income. Referral beyond the town can be difficult under regional road constraints. When the rains fail, wage labour and own production decline together, and grain purchases are hardest for families without saleable animals. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 2.25, "b": 12.75}, "gamma": {"a": 3.75, "b": 496.25}, "omega": {"a": 3.7, "b": 796.3}
+    },
+    {
+      "district": "Qardho",
+      "reasoning": "A trunk-road market and town services give settled households alternatives to reliance on sheep and goats, but herding families distant from the road still face high water and travel costs. Dry spells depress milk and sales across pastoral households, while outside staples and non-herding work buffer a share of the district.",
+      "p": {"a": 4.2, "b": 15.8}, "gamma": {"a": 2.75, "b": 497.25}, "omega": {"a": 2.6, "b": 797.4}
+    },
+    {
+      "district": "Qoryooley",
+      "reasoning": "Gravity irrigation provides maize, cash crops and farm work, but households without land depend on the same labour market for their food purchases. Town-based care may be reachable while insecure routes limit reliable referral from surrounding villages. Flood peaks can remove wages and food stocks just when road supply and safe water also become harder to obtain. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=190))",
+      "p": {"a": 2.55, "b": 12.45}, "gamma": {"a": 3.9, "b": 496.1}, "omega": {"a": 4.4, "b": 795.6}
+    },
+    {
+      "district": "Rab Dhuure",
+      "reasoning": "Southern agropastoral families use marginal sorghum, livestock products and animal sales, but low-asset households have little grain or cash to fall back on. Sparse settlement and Bakool's road constraints make reliable recovery and referral options less likely outside town. Poor rains can reduce milk and food production while raising water costs, leaving grain purchases least affordable when needed most. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=164))",
+      "p": {"a": 1.68, "b": 10.32}, "gamma": {"a": 2.49, "b": 297.51}, "omega": {"a": 2.0, "b": 498.0}
+    },
+    {
+      "district": "Saakow",
+      "reasoning": "Juba pump-irrigated crops and surrounding sorghum and livestock support food production, but access constraints make alternative markets and onward care less dependable for poor families. River extremes can cut irrigation or damage crops and roads, while rainfed farm work also varies with the rains. Herd sales buffer some households, not the landless families most dependent on wages. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 1.68, "b": 10.32}, "gamma": {"a": 4.25, "b": 495.75}, "omega": {"a": 4.2, "b": 795.8}
+    },
+    {
+      "district": "Sablaale",
+      "reasoning": "Shabelle irrigation, rainfed farming and small-stock herding give the district several food sources, but land-poor families cannot always replace lost wages with own production or animal sales. Travel barriers limit confidence in routine referral without ruling out local providers. Floods can synchronize crop, transport and water disruptions near the river, while upland households have some separate buffers. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=190))",
+      "p": {"a": 1.8, "b": 10.2}, "gamma": {"a": 2.4, "b": 297.6}, "omega": {"a": 2.45, "b": 497.55}
+    },
+    {
+      "district": "Sheikh",
+      "reasoning": "West Golis herding supplies milk and sale income, while the Berbera–Burco corridor provides alternative staples and more plausible onward referral for settled households. Poorer herders still face purchase and travel costs. Seasonal forage losses tend to affect herding households more than corridor traders, so they need not generate a large district-wide swing. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 3.0, "b": 12.0}, "gamma": {"a": 1.59, "b": 298.41}, "omega": {"a": 1.25, "b": 498.75}
+    },
+    {
+      "district": "Taleex",
+      "reasoning": "Northern Inland sheep and goat households depend on milk and animal sales to finance grain and water purchases, while dispersed settlements make referral costly. Herd movement helps where grazing remains available, but regional dry spells lower milk and sale value while raising water expenses for many families together.",
+      "p": {"a": 1.8, "b": 10.2}, "gamma": {"a": 2.16, "b": 297.84}, "omega": {"a": 1.85, "b": 498.15}
+    },
+    {
+      "district": "Tayeeglow",
+      "reasoning": "Bakool sorghum and livestock offer some own food, but marginal yields and small herds leave many families reliant on bought grain. Town services are a possible fallback, while insecure transport limits reliable resupply and referral. Poor planting rains can cut work, crops and forage together, and weak market alternatives limit substitution. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=164))",
+      "p": {"a": 1.8, "b": 10.2}, "gamma": {"a": 2.52, "b": 297.48}, "omega": {"a": 2.15, "b": 497.85}
+    },
+    {
+      "district": "Waajid",
+      "reasoning": "Rainfed sorghum and livestock provide food and income, but low output and sustained road restrictions make alternative food supplies costly. Local care may remain available, while interrupted resupply and onward transport limit reliable recovery pathways. Recurrent interruptions to commodity movement amplify bad harvests, especially for wage earners who must buy staples. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=214))",
+      "p": {"a": 2.1, "b": 12.9}, "gamma": {"a": 4.25, "b": 495.75}, "omega": {"a": 4.0, "b": 796.0}
+    },
+    {
+      "district": "Wanla Weyn",
+      "reasoning": "Sorghum farming and livestock support much of the district, while households close to the Shabelle have irrigated crops and farm work as additional options. The main road offers access to markets and referral when usable, less so for villages away from it. Floods can cut lowland production and routes together, while poor rain simultaneously hurts crop earnings in the drier belt. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 2.85, "b": 12.15}, "gamma": {"a": 3.4, "b": 496.6}, "omega": {"a": 3.7, "b": 796.3}
+    },
+    {
+      "district": "Xarardheere",
+      "reasoning": "Cowpeas, Addun herding and coastal fishing supply different foods and income, but few poor households can switch freely among them or rely on affordable referral. Long travel and regional insecurity impede recovery options without implying no local care. Rain failure can hit rural income and milk together, while coastal fishing has a different seasonal pattern and buffers only part of the district. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=114))",
+      "p": {"a": 1.68, "b": 10.32}, "gamma": {"a": 2.4, "b": 297.6}, "omega": {"a": 2.0, "b": 498.0}
+    },
+    {
+      "district": "Xudun",
+      "reasoning": "Northern Inland herding supplies milk and saleable animals, but weak access to alternative livelihoods leaves families with small herds dependent on buying grain and water. Distance limits fixed-site care for mobile families. Dry periods weaken milk supply and animal-sale terms together, with migration or kin support offering only partial protection.",
+      "p": {"a": 1.8, "b": 10.2}, "gamma": {"a": 2.19, "b": 297.81}, "omega": {"a": 1.9, "b": 498.1}
+    },
+    {
+      "district": "Xudur",
+      "reasoning": "Marginal farming and livestock provide some food locally, but documented road blockades made purchased food, water and onward referral costly even where local services operated. Arrivals from surrounding villages can add pressure on town water and jobs. Supply interruptions coinciding with poor growing seasons can jointly reduce earnings and raise the cost of staples. ([fsnau.org](https://fsnau.org/downloads/Somalia-Livelihood-Profiles-30-June-2016.pdf?utm_source=openai#page=164))",
+      "p": {"a": 2.1, "b": 12.9}, "gamma": {"a": 4.35, "b": 495.65}, "omega": {"a": 4.2, "b": 795.8}
+    },
+    {
+      "district": "Zeylac",
+      "reasoning": "Guban herding provides milk and sale income, with coastal and border commerce giving some settled households alternatives for staple purchases. Primary care and onward referral are more practical for households near town than for dispersed herders. Variable Xays grazing affects milk and water costs, while commerce can partly offset local losses for households able to use it. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+      "p": {"a": 2.04, "b": 9.96}, "gamma": {"a": 1.86, "b": 298.14}, "omega": {"a": 1.6, "b": 498.4}
+    }
+  ]
+}

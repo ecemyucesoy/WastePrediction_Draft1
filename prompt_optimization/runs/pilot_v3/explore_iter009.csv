@@ -1,0 +1,12 @@
+"label","prompt","run","misfit","median_gamma_prior","divergences"
+"calib_01","starting","calibration",3161.06993490438,0.008,7
+"calib_02","starting","calibration",3210.68033755236,0.00575,1
+"calib_03","starting","calibration",3162.21086339566,0.00900900900900901,52
+"calib_04","starting","calibration",3167.00608685378,0.00680714916151809,34
+"calib_05","starting","calibration",3167.00439412827,0.010989010989011,2
+"iter_009","setting B revision 9","search",3131.29255564248,0.010290404040404,0
+"explore_iter009_rep01","setting B revision 9","fresh",3169.09890841548,0.0057,2
+"explore_iter009_rep02","setting B revision 9","fresh",3207.25561460817,0.0047,28
+"explore_iter009_rep03","setting B revision 9","fresh",3151.63291170801,0.006675,5
+"explore_iter009_rep04","setting B revision 9","fresh",3220.96096130322,0.005,10
+"explore_iter009_rep05","setting B revision 9","fresh",3181.6658684094,0.00605,188

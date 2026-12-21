@@ -1,0 +1,388 @@
+{
+  "filename": "priors_llm.json",
+  "calibration": {
+    "period": "2017–2021",
+    "interpretation": "These are context-informed elicitation priors, not district parameter estimates. The evidence supports broad differences between districts more strongly than it supports absolute rates. The absolute monthly scales are modeling assumptions: prior means range from 0.18 to 0.40 for p, 0.002 to 0.0075 for gamma, and 0.0008 to 0.004 for omega. Gamma and omega are fractions of the under-five population per month; omega is the total process standard deviation, not measurement error or an increment above a baseline.",
+    "uncertainty": "Districts with similar evidence share prior tiers. Lower Beta concentration widens the prior without requiring a higher mean. Facility presence and physical access are proxies for the recovery component of p, not estimates of effective CMAM coverage. Where treatment access is poor, p is centered modestly lower but kept broad because weak recovery and elevated mortality can act in opposite directions. The available context does not establish which exit mechanism dominates in any district.",
+    "model_check": "Check six-month counts and monthly arrivals in prior predictive simulation. If the under-five denominator represents the resident population, loss from a treatment register alone is not an exit from the modeled state. If monthly arrivals are bounded by the under-five population, independent Beta draws do not enforce the joint feasibility bound omega squared ≤ gamma × (1 − gamma)."
+  },
+  "evidence": {
+    "livelihoods": "The requested FSNAU tools URL was inaccessible. The joint FSNAU–FEWS NET 2015 district-overlay map and June 2016 livelihood profiles were used instead, alongside the FEWS NET Somalia livelihood index. District descriptions acknowledge mixed economies rather than treating the zone at the district capital as the entire district. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWSNET-Updated-Somalia-Livelihood-Zones-Map-April-2015.pdf))",
+    "food_security_and_climate": "The FSNAU publications archive was accessible, but its consolidated 2016–2021 acute food insecurity map series could not be opened. Separable FSNAU market and climate bulletins, FEWS NET food-security context, and FAO flood and drought records were used instead of mixed technical releases. Recurring food-access pressures were used qualitatively; no district-wide modal IPC Acute Food Insecurity phase was assigned from incomplete snapshots or from classifications that vary by livelihood and population group. ([fsnau.org](https://fsnau.org/publications))",
+    "health": "The Ministry of Health and WHO 2016 Service Availability and Readiness Assessment provided the pre-period health system baseline. WHO records and MSF service descriptions supplemented it for selected towns, including Garoowe, Dhuusamarreeb, Baydhaba and Gaalkacyo. Comparable longitudinal district CMAM coverage, supply continuity and cause-specific exit data were not verified. FSNAU nutrition survey reports were not used. ([moh.gov.so](https://moh.gov.so/so/wp-content/uploads/2024/08/Somalia-SARA-Report-2016.pdf#page=17))",
+    "humanitarian_access": "The requested OCHA country landing page was inaccessible. The OCHA 2020 access snapshot and the 2021 emergency preparedness plan were available through document mirrors; only their access and physical logistics evidence was used. Reported regional constraints inform district priors where local evidence is thin, but are not treated as proof of uninterrupted closure. ([ecoi.net](https://www.ecoi.net/en/file/local/2052828/access_snapshot_2020_v4.pdf#page=1))",
+    "displacement": "IOM's 2020–early 2022 baseline fieldwork was used to locate hosting, and UNHCR monitoring was used to distinguish movements from hosting stocks. A single recorded flow was not treated as evidence of persistent turnover, and absent district entries were not treated as zero displacement. ([dtm.iom.int](https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/IOM_DTM_Somalia_Baseline2_Round1_Atlas_31082022_0.pdf#page=2))"
+  },
+  "districts": [
+    {
+      "district": "Adan Yabaal",
+      "reasoning": "Rainfed cowpea production and livestock income expose households to crop failure and expensive purchased staples. Insecure rural access makes regular treatment less plausible, while rainfall-sensitive harvests and interruptions to trade and assistance raise monthly variability.",
+      "p": {"a": 1.8, "b": 8.2}, "gamma": {"a": 3.25, "b": 496.75}, "omega": {"a": 3.2, "b": 996.8}
+    },
+    {
+      "district": "Afgooye",
+      "reasoning": "Shabelle irrigation and trade with Mogadishu diversify food access, but displaced households and insecure rural settlements do not benefit equally. Town services support a moderate exit prior, while river floods, lost farm work and interruptions along the capital corridor raise monthly variability.",
+      "p": {"a": 3.9, "b": 9.1}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 5.4, "b": 1494.6}
+    },
+    {
+      "district": "Afmadow",
+      "reasoning": "Cattle and goat herding, cross-border trade and substantial displacement hosting combine livestock-market dependence with uneven access to food. Care is more reachable near town than in insecure outlying areas; changes in pasture, livestock prices and displacement raise monthly variability.",
+      "p": {"a": 2.6, "b": 7.4}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 5.1, "b": 1494.9}
+    },
+    {
+      "district": "Baardheere",
+      "reasoning": "Pump-irrigated Juba farms, dryland herding and an established market provide several food sources, but displaced households and remote villages benefit unevenly. Town-based care supports a moderate exit prior; flooding, pump interruptions and insecurity on supply routes raise monthly variability.",
+      "p": {"a": 2.8, "b": 7.2}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.8, "b": 1495.2}
+    },
+    {
+      "district": "Badhaadhe",
+      "reasoning": "Cattle and goat herding and coastal rainfed farming provide different sources of food and income, but remote settlements have fewer market and referral options. Limited transport weakens the expected recovery pathway, while erratic rains, difficult roads and seasonal changes in livestock income raise monthly variability.",
+      "p": {"a": 2.0, "b": 8.0}, "gamma": {"a": 2.75, "b": 497.25}, "omega": {"a": 2.6, "b": 997.4}
+    },
+    {
+      "district": "Baki",
+      "reasoning": "West Golis herding and limited cultivation give households some own production, though dispersed settlements depend on bought grain when livestock income falls. Distance from Borama limits routine care, while dry-season water and milk shortages raise monthly variability.",
+      "p": {"a": 2.4, "b": 7.6}, "gamma": {"a": 1.75, "b": 498.25}, "omega": {"a": 1.5, "b": 998.5}
+    },
+    {
+      "district": "Balcad",
+      "reasoning": "Irrigated Shabelle farming and trade toward Mogadishu provide food and work, but substantial displacement hosting increases the number of households without reliable access to either. Town services are more reachable than rural services; flooding, road insecurity and interruptions to farm wages raise monthly variability.",
+      "p": {"a": 2.6, "b": 7.4}, "gamma": {"a": 7.5, "b": 992.5}, "omega": {"a": 5.7, "b": 1494.3}
+    },
+    {
+      "district": "Banadir",
+      "reasoning": "Mogadishu's markets and referral facilities offer greater food choice and more treatment options, but large peripheral displacement settlements face insecure incomes and uneven service access. The urban supply network buffers routine seasonal changes, while new arrivals, evictions and shifts in food prices still raise monthly variability.",
+      "p": {"a": 5.6, "b": 8.4}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 4.2, "b": 1495.8}
+    },
+    {
+      "district": "Bandarbeyla",
+      "reasoning": "Coastal fishing complements sheep and goat herding, but dispersed households still rely on purchased staples and distant services. Seasonal fishing conditions, pasture and milk availability raise monthly variability; sparse local evidence widens the priors rather than increasing their means.",
+      "p": {"a": 2.0, "b": 8.0}, "gamma": {"a": 1.75, "b": 498.25}, "omega": {"a": 1.6, "b": 998.4}
+    },
+    {
+      "district": "Baraawe",
+      "reasoning": "Coastal trade, fishing and surrounding maize and livestock production diversify the food economy, though hosting displaced families and insecurity around rural routes limit that buffer. Town services give some recovery access, while changing harvests, road disruptions and seasonal coastal earnings raise monthly variability.",
+      "p": {"a": 2.8, "b": 7.2}, "gamma": {"a": 4.5, "b": 995.5}, "omega": {"a": 3.6, "b": 1496.4}
+    },
+    {
+      "district": "Baydhaba",
+      "reasoning": "A regional grain and service hub anchors a predominantly sorghum-growing hinterland, but a large displaced population depends heavily on purchased food, casual work and assistance. Regional hospital and partner services support faster recovery where reachable, while lean-season cereal prices and drought- or conflict-related arrivals raise monthly variability.",
+      "p": {"a": 4.9, "b": 9.1}, "gamma": {"a": 7.5, "b": 992.5}, "omega": {"a": 5.7, "b": 1494.3}
+    },
+    {
+      "district": "Belet Weyne",
+      "reasoning": "The market town and irrigated Shabelle belt support trade and production, but repeated flooding and substantial displacement hosting weaken food access for households with few assets. Urban facilities provide a recovery pathway, while repeated inundation interrupts crops, roads and safe-water access and drives high monthly variability.",
+      "p": {"a": 4.2, "b": 9.8}, "gamma": {"a": 7.5, "b": 992.5}, "omega": {"a": 6.0, "b": 1494.0}
+    },
+    {
+      "district": "Belet Xaawo",
+      "reasoning": "Cross-border commerce supplements pastoral income, but displaced and returning households can be especially exposed to interruptions in trade. The town offers more routes to care than its hinterland, while border insecurity, price changes and population movements raise monthly variability.",
+      "p": {"a": 2.8, "b": 7.2}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.8, "b": 1495.2}
+    },
+    {
+      "district": "Berbera",
+      "reasoning": "Port employment and trade broaden food and service access in town, while Guban pastoral households and displaced households have less reliable purchasing power. Town access supports a higher exit prior; heat, water demand and seasonal livestock trade leave some variability despite diversified supply.",
+      "p": {"a": 4.2, "b": 7.8}, "gamma": {"a": 3.5, "b": 996.5}, "omega": {"a": 2.1, "b": 1497.9}
+    },
+    {
+      "district": "Borama",
+      "reasoning": "An urban service center and surrounding northwest agropastoral production provide several routes to food, income and care, though displaced households face greater purchasing constraints. Access to town facilities supports a higher exit prior, and diversified markets partly buffer rainfed crop and livestock seasonality.",
+      "p": {"a": 4.2, "b": 7.8}, "gamma": {"a": 2.5, "b": 997.5}, "omega": {"a": 1.5, "b": 1498.5}
+    },
+    {
+      "district": "Bossaso",
+      "reasoning": "Port trade provides diverse food supplies and urban services, but displaced households can lack the income to use those markets consistently. Urban referrals support a higher exit prior, while changes in casual work, import prices, water costs and arrivals raise monthly variability.",
+      "p": {"a": 4.9, "b": 9.1}, "gamma": {"a": 4.5, "b": 995.5}, "omega": {"a": 3.0, "b": 1497.0}
+    },
+    {
+      "district": "Bu'aale",
+      "reasoning": "Juba river farming and cattle and goat herding provide food locally, but persistent restrictions on humanitarian presence and commerce narrow both market and treatment options. Flooded farms, shifting livestock conditions and supply interruptions support a high monthly variability prior.",
+      "p": {"a": 1.44, "b": 6.56}, "gamma": {"a": 3.75, "b": 496.25}, "omega": {"a": 3.8, "b": 996.2}
+    },
+    {
+      "district": "Bulo Burto",
+      "reasoning": "Pump-irrigated Shabelle cultivation and surrounding livestock production support local food access, but displaced households and insecure supply routes increase dependence on intermittent markets. Restricted rural referrals lower the expected recovery contribution to exits, while floods, pump costs and cereal-price swings raise monthly variability.",
+      "p": {"a": 2.2, "b": 7.8}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 5.4, "b": 1494.6}
+    },
+    {
+      "district": "Burco",
+      "reasoning": "A large livestock market and urban services partly buffer the pastoral and agropastoral hinterland, but substantial displacement hosting adds households with little income or livestock. Town-based referral access supports a higher exit prior, while shifts in livestock sales, milk supply and drought-related arrivals raise monthly variability.",
+      "p": {"a": 4.2, "b": 7.8}, "gamma": {"a": 4.5, "b": 995.5}, "omega": {"a": 3.3, "b": 1496.7}
+    },
+    {
+      "district": "Burtinle",
+      "reasoning": "Hawd herding dominates livelihoods, with roadside trade and some displacement hosting adding households dependent on purchased grain. Transport links offer a pathway to care but do not remove rural distance barriers; pasture, milk and livestock-to-grain purchasing power vary with the seasons.",
+      "p": {"a": 2.6, "b": 7.4}, "gamma": {"a": 2.25, "b": 497.75}, "omega": {"a": 2.0, "b": 998.0}
+    },
+    {
+      "district": "Buuhoodle",
+      "reasoning": "Hawd livestock production and border trade support the local economy, but displacement hosting and insecurity increase food-purchase and referral barriers. Treatment is more reachable in town than across its hinterland, and dry-season herd movements and insecure routes raise monthly variability.",
+      "p": {"a": 2.2, "b": 7.8}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.2, "b": 1495.8}
+    },
+    {
+      "district": "Buur Hakaba",
+      "reasoning": "Rainfed sorghum and small livestock provide food and income, but poorer households rely on farm wages and on roads linking them to larger markets. Rural insecurity makes referral and outreach less dependable, while harvest shortfalls, the lean season and road disruptions raise monthly variability.",
+      "p": {"a": 2.4, "b": 7.6}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.5, "b": 1495.5}
+    },
+    {
+      "district": "Cabudwaaq",
+      "reasoning": "Hawd herding and border commerce provide food and cash, but substantial displacement hosting increases reliance on market purchases among households without herds. Town services offer some recovery access; drought-driven changes in milk supply, herd movement and settlement demand raise monthly variability.",
+      "p": {"a": 2.6, "b": 7.4}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 4.8, "b": 1495.2}
+    },
+    {
+      "district": "Cadaado",
+      "reasoning": "Pastoral livelihoods and a trading town provide multiple income sources, but displaced households are more exposed to grain and water costs. Town services partly offset widely dispersed rural demand, while drought, livestock price changes and conflict-related movement raise monthly variability.",
+      "p": {"a": 2.8, "b": 7.2}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.5, "b": 1495.5}
+    },
+    {
+      "district": "Cadale",
+      "reasoning": "The rainfed cowpea belt and narrow coastal fishing and herding strip offer some diversification, but weak transport links and displacement hosting limit food and service access. Regular referrals are less plausible outside town, while rainfall-sensitive crops and seasonally difficult roads and fishing conditions raise monthly variability.",
+      "p": {"a": 2.2, "b": 7.8}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.2, "b": 1495.8}
+    },
+    {
+      "district": "Caluula",
+      "reasoning": "East Golis goats, frankincense and fishing diversify earnings, though isolated settlements remain dependent on imported staples and have long referral journeys. Seasonal seas, pasture and transport costs generate monthly variation without assuming a large displacement-hosting effect.",
+      "p": {"a": 1.76, "b": 6.24}, "gamma": {"a": 1.75, "b": 498.25}, "omega": {"a": 1.5, "b": 998.5}
+    },
+    {
+      "district": "Caynabo",
+      "reasoning": "Northern inland small-stock herding supports milk and sales, but bought grain and water remain important for poorer households and displaced families. Roadside settlements have more service access than mobile herders; dry spells and changes in livestock purchasing power raise monthly variability.",
+      "p": {"a": 2.6, "b": 7.4}, "gamma": {"a": 2.25, "b": 497.75}, "omega": {"a": 1.9, "b": 998.1}
+    },
+    {
+      "district": "Ceel Afweyn",
+      "reasoning": "East Golis and Northern Inland livestock systems underpin food and income, with displacement hosting increasing dependence on purchased essentials. Dispersed settlements and insecurity make recovery services less reliable, while drought and interruptions to movement or trade raise monthly variability.",
+      "p": {"a": 2.2, "b": 7.8}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.2, "b": 1495.8}
+    },
+    {
+      "district": "Ceel Barde",
+      "reasoning": "Dry border rangelands, limited cultivation and displaced households' dependence on markets increase exposure to food and water costs. Sparse referral options lower the expected recovery contribution to exits, and seasonal water scarcity and changes in pastoral mobility raise monthly variability.",
+      "p": {"a": 1.76, "b": 6.24}, "gamma": {"a": 3.0, "b": 497.0}, "omega": {"a": 2.9, "b": 997.1}
+    },
+    {
+      "district": "Ceel Buur",
+      "reasoning": "Pastoral rangelands and rainfed cowpeas leave poorer households dependent on seasonal milk, harvests and trade. Insecure access makes regular recovery support less plausible, while rainfall deficits, herd movement and interruptions to markets raise monthly variability.",
+      "p": {"a": 1.44, "b": 6.56}, "gamma": {"a": 3.25, "b": 496.75}, "omega": {"a": 3.2, "b": 996.8}
+    },
+    {
+      "district": "Ceel Dheere",
+      "reasoning": "Rainfed cowpeas and livestock dominate inland, with fishing and pastoral livelihoods along the coast. Long and insecure routes limit likely continuity of care, while uneven crop seasons, changing fishing conditions and interrupted food supplies raise monthly variability.",
+      "p": {"a": 1.6, "b": 6.4}, "gamma": {"a": 3.0, "b": 497.0}, "omega": {"a": 2.9, "b": 997.1}
+    },
+    {
+      "district": "Ceel Waaq",
+      "reasoning": "Southern Inland herding and border trade support food purchases but leave households exposed when pasture or cross-border commerce deteriorates. Town access does not imply dependable care for mobile households; dry-season migration and changes in grain and livestock prices raise monthly variability.",
+      "p": {"a": 2.2, "b": 7.8}, "gamma": {"a": 2.75, "b": 497.25}, "omega": {"a": 2.6, "b": 997.4}
+    },
+    {
+      "district": "Ceerigaabo",
+      "reasoning": "The regional market connects East Golis and Northern Inland producers and supports more food and referral options than surrounding rural areas, while displaced households remain vulnerable to purchase costs. Town services support a moderate exit prior, and dry-season pastoral pressure and household movements raise monthly variability.",
+      "p": {"a": 3.6, "b": 8.4}, "gamma": {"a": 4.5, "b": 995.5}, "omega": {"a": 3.0, "b": 1497.0}
+    },
+    {
+      "district": "Dhuusamarreeb",
+      "reasoning": "The administrative and market center serves a Hawd and Addun pastoral hinterland and hosts displaced households with limited livestock assets. The town hospital provides a referral pathway, but seasonal water and milk shortages and shifting demand from mobile households raise monthly variability.",
+      "p": {"a": 3.6, "b": 8.4}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.5, "b": 1495.5}
+    },
+    {
+      "district": "Diinsoor",
+      "reasoning": "Rainfed sorghum, small livestock and farm labor expose poorer households to failed seasons and reliance on market staples; the district has both hosted displaced households and seen departures. Persistent supply-route insecurity limits recovery access, while harvest swings, cereal prices and displacement raise monthly variability.",
+      "p": {"a": 2.0, "b": 8.0}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 5.4, "b": 1494.6}
+    },
+    {
+      "district": "Doolow",
+      "reasoning": "Border trade and irrigated river farming support the town, but substantial displacement hosting adds households dependent on purchases and assistance. Documented partner operations make recovery services more plausible than in remote Gedo, while river flooding, border disruption and new arrivals raise monthly variability.",
+      "p": {"a": 4.2, "b": 9.8}, "gamma": {"a": 7.5, "b": 992.5}, "omega": {"a": 5.4, "b": 1494.6}
+    },
+    {
+      "district": "Eyl",
+      "reasoning": "Fishing and a mix of coastal and inland pastoral livelihoods spread income across activities, but isolated communities and some displaced households still depend on purchased staples. Long referral trips temper the exit prior, and changing sea conditions, milk availability and transport costs raise monthly variability.",
+      "p": {"a": 2.2, "b": 7.8}, "gamma": {"a": 2.0, "b": 498.0}, "omega": {"a": 1.8, "b": 998.2}
+    },
+    {
+      "district": "Gaalkacyo",
+      "reasoning": "A major trading center serves pastoral settlements and hosts many displaced households whose access to food depends heavily on wages and purchases. Documented therapeutic and hospital services support a higher exit prior, while changes in arrivals, insecurity and livestock purchasing power raise monthly variability.",
+      "p": {"a": 5.25, "b": 8.75}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 4.8, "b": 1495.2}
+    },
+    {
+      "district": "Galdogob",
+      "reasoning": "Border commerce offers alternatives to Hawd livestock income, although mobile households still depend heavily on milk and bought cereals. Access to a trading town supports some recovery access; dry-season herd movements and changes in livestock-to-grain purchasing power raise monthly variability.",
+      "p": {"a": 2.6, "b": 7.4}, "gamma": {"a": 2.0, "b": 498.0}, "omega": {"a": 1.8, "b": 998.2}
+    },
+    {
+      "district": "Garbahaarey",
+      "reasoning": "Pastoral and agropastoral livelihoods depend on livestock sales, grain markets and local cultivation, with hosting adding households without productive assets. Administrative-town access supports some recovery services, but rural insecurity and seasonal supply and pasture changes raise monthly variability.",
+      "p": {"a": 2.6, "b": 7.4}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.2, "b": 1495.8}
+    },
+    {
+      "district": "Garoowe",
+      "reasoning": "An administrative and trading hub offers more diverse food supplies and referral options than the surrounding pastoral economy, although substantial displacement hosting offsets some of that advantage. Hospital access supports a higher exit prior, while migration and dry-season market pressure raise variability less than in more isolated pastoral districts.",
+      "p": {"a": 5.25, "b": 8.75}, "gamma": {"a": 4.5, "b": 995.5}, "omega": {"a": 2.7, "b": 1497.3}
+    },
+    {
+      "district": "Gebiley",
+      "reasoning": "Northwest agropastoral households combine cereal crops with livestock and access to nearby markets, giving more food options than herding alone. Road access supports recovery referrals, and crop seasonality raises monthly variability only modestly because livestock and trade provide alternative income.",
+      "p": {"a": 3.6, "b": 8.4}, "gamma": {"a": 2.0, "b": 998.0}, "omega": {"a": 1.5, "b": 1498.5}
+    },
+    {
+      "district": "Hargeysa",
+      "reasoning": "Urban employment, multiple food supply routes and regional health facilities provide structural advantages, although peripheral displaced households have less reliable purchasing power and access to care. Diversified supplies buffer local harvest losses, leaving income, price and settlement changes as the main monthly drivers.",
+      "p": {"a": 5.6, "b": 8.4}, "gamma": {"a": 3.5, "b": 996.5}, "omega": {"a": 1.8, "b": 1498.2}
+    },
+    {
+      "district": "Hobyo",
+      "reasoning": "Addun herding, coastal fishing and southern cowpea production provide distinct food and income sources, but displaced households and isolated inland settlements have fewer options. Long referral distances lower expected recovery access, while seasonal seas, pasture and shifting settlement patterns raise monthly variability.",
+      "p": {"a": 2.2, "b": 7.8}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.2, "b": 1495.8}
+    },
+    {
+      "district": "Iskushuban",
+      "reasoning": "Northern Inland livestock, East Golis products and some coastal activity diversify earnings, but remote settlements need reliable market supply and referrals. Dry-season water and milk shortages and weather-related transport disruptions dominate monthly variability, with no assumed large displacement effect.",
+      "p": {"a": 2.2, "b": 7.8}, "gamma": {"a": 2.0, "b": 498.0}, "omega": {"a": 1.8, "b": 998.2}
+    },
+    {
+      "district": "Jalalaqsi",
+      "reasoning": "Shabelle floodplain production and surrounding herding coexist with displacement hosting and limited transport alternatives. Constrained rural referral access lowers the expected recovery contribution to exits, while river overflow, unstable farm work and difficult road access raise monthly variability.",
+      "p": {"a": 2.0, "b": 8.0}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 5.4, "b": 1494.6}
+    },
+    {
+      "district": "Jamaame",
+      "reasoning": "Gravity-irrigated Juba farming and rainfed maize provide local food, but insecurity limits reliable access to fields, markets and recovery services. Flooding and changes in farm wages and population movements support a high monthly variability prior.",
+      "p": {"a": 1.6, "b": 6.4}, "gamma": {"a": 7.5, "b": 992.5}, "omega": {"a": 5.7, "b": 1494.3}
+    },
+    {
+      "district": "Jariiban",
+      "reasoning": "Addun herding and a narrow coastal livelihood strip leave dispersed and displaced households dependent on livestock earnings and bought grain. Limited rural referrals temper expected exits through recovery, while pasture, water and mobile household demand vary with the seasons.",
+      "p": {"a": 2.0, "b": 8.0}, "gamma": {"a": 2.75, "b": 497.25}, "omega": {"a": 2.5, "b": 997.5}
+    },
+    {
+      "district": "Jilib",
+      "reasoning": "Juba irrigation and rainfed maize and livestock production offer food locally, but persistent restrictions on humanitarian presence weaken recovery and food-access options. Seasonal floods, lost farm labor and interruptions to market access justify high monthly variability.",
+      "p": {"a": 1.44, "b": 6.56}, "gamma": {"a": 3.75, "b": 496.25}, "omega": {"a": 3.8, "b": 996.2}
+    },
+    {
+      "district": "Jowhar",
+      "reasoning": "An agricultural market and irrigated Shabelle farms diversify local supplies, but floodplain settlements and displaced households face recurrent livelihood disruption. Town services are a recovery pathway, while embankment failures, crop losses and seasonal road cutoffs support a high monthly variability prior.",
+      "p": {"a": 3.6, "b": 8.4}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 5.7, "b": 1494.3}
+    },
+    {
+      "district": "Kismaayo",
+      "reasoning": "Port trade, fishing and urban employment diversify supplies, but displacement hosting, return movements and insecurity outside town leave some households with few dependable food sources. Urban referral options support higher expected exits, while arrival flows, rural conflict and nearby river floods raise monthly variability.",
+      "p": {"a": 4.9, "b": 9.1}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.5, "b": 1495.5}
+    },
+    {
+      "district": "Kurtunwaarey",
+      "reasoning": "Shabelle floodplain and surrounding pastoral production provide food and work, but insecure routes reduce reliable access to markets and recovery services. River and rainfed seasonality and interruptions to farm labor raise monthly variability; weak local evidence warrants broad priors.",
+      "p": {"a": 1.6, "b": 6.4}, "gamma": {"a": 3.25, "b": 496.75}, "omega": {"a": 3.3, "b": 996.7}
+    },
+    {
+      "district": "Laas Caanood",
+      "reasoning": "The Sool market town provides livestock trading and referral services, while poorer pastoral and displaced households depend on bought cereals and water. A moderate exit prior distinguishes town access from rural access; pasture seasonality and local trade interruptions raise monthly variability.",
+      "p": {"a": 3.6, "b": 8.4}, "gamma": {"a": 4.5, "b": 995.5}, "omega": {"a": 3.0, "b": 1497.0}
+    },
+    {
+      "district": "Laasqoray",
+      "reasoning": "East Golis fishing, frankincense and goats diversify food and cash sources, but mountain and coastal transport limits access to staples and referral care. Seasonal seas and pasture changes raise monthly variability without presuming a large or volatile displaced population.",
+      "p": {"a": 1.76, "b": 6.24}, "gamma": {"a": 1.75, "b": 498.25}, "omega": {"a": 1.5, "b": 998.5}
+    },
+    {
+      "district": "Lughaye",
+      "reasoning": "Guban herding in a hot, dry coastal setting makes water, pasture and bought grain important, including for households in displacement sites. Distance from larger service centers lowers expected recovery access, while seasonal water costs and changes in milk and livestock availability raise monthly variability.",
+      "p": {"a": 2.2, "b": 7.8}, "gamma": {"a": 2.25, "b": 497.75}, "omega": {"a": 2.1, "b": 997.9}
+    },
+    {
+      "district": "Luuq",
+      "reasoning": "Juba pump irrigation and surrounding herding offer several food sources, but small producers and displaced households are exposed to fuel prices and market interruptions. Town services partly offset rural barriers; alternating high river flow and dry periods disrupt crops, roads and water access, increasing monthly variability.",
+      "p": {"a": 2.6, "b": 7.4}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.8, "b": 1495.2}
+    },
+    {
+      "district": "Marka",
+      "reasoning": "Coastal trade and nearby Shabelle irrigation improve food availability, but substantial displacement hosting and insecure routes leave market and care access uneven. Town referrals support a moderate exit prior, while river flooding, unstable farm work and road disruption raise monthly variability.",
+      "p": {"a": 3.36, "b": 8.64}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 5.1, "b": 1494.9}
+    },
+    {
+      "district": "Owdweyne",
+      "reasoning": "Togdheer agropastoral farming and adjoining Hawd herding combine crops, milk and livestock sales, though displacement hosting adds households with fewer assets. Rural distance limits regular treatment access, and changes in rainfall, cereal yields and dry-season milk raise monthly variability.",
+      "p": {"a": 2.6, "b": 7.4}, "gamma": {"a": 2.0, "b": 498.0}, "omega": {"a": 1.7, "b": 998.3}
+    },
+    {
+      "district": "Qandala",
+      "reasoning": "East Golis goats, frankincense and fishing diversify food access, but weak transport connections make staples and referral care harder to reach. Seasonal sea and pasture conditions and interruptions to transport raise monthly variability, with broad uncertainty over their district-wide effect.",
+      "p": {"a": 1.76, "b": 6.24}, "gamma": {"a": 2.0, "b": 498.0}, "omega": {"a": 1.8, "b": 998.2}
+    },
+    {
+      "district": "Qansax Dheere",
+      "reasoning": "Rainfed sorghum and livestock support households, but insecure supply routes and a history of both displacement departures and hosting increase dependence on costly markets. Constrained referrals favor a lower treatment-related exit contribution, while lean seasons, route disruption and changes in farm wages raise monthly variability.",
+      "p": {"a": 2.0, "b": 8.0}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 5.4, "b": 1494.6}
+    },
+    {
+      "district": "Qardho",
+      "reasoning": "A livestock market and transport town provide dietary and referral options beyond those available to Northern Inland herders, but hosting displaced households adds persistent purchase dependence. Town access supports a moderate exit prior, and seasonal water stress and flash-flood exposure raise monthly variability. ([faolex.fao.org](https://faolex.fao.org/docs/pdf/som207680.pdf?utm_source=openai#page=53))",
+      "p": {"a": 3.6, "b": 8.4}, "gamma": {"a": 4.5, "b": 995.5}, "omega": {"a": 3.3, "b": 1496.7}
+    },
+    {
+      "district": "Qoryooley",
+      "reasoning": "An irrigated Shabelle farming economy can supply local maize and labor income, but insecure roads and displacement hosting weaken reliable access to food and services. Flood-related crop and wage losses and interruptions to market supplies raise monthly variability.",
+      "p": {"a": 2.4, "b": 7.6}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 5.4, "b": 1494.6}
+    },
+    {
+      "district": "Rab Dhuure",
+      "reasoning": "Bakool sorghum and livestock livelihoods depend on seasonal rains and limited trade routes, and displacement monitoring identifies the district as an origin of drought-related departures. Persistent insecurity weakens treatment access, while crop failure, movement and intermittent commodity supply raise monthly variability.",
+      "p": {"a": 1.44, "b": 6.56}, "gamma": {"a": 3.25, "b": 496.75}, "omega": {"a": 3.3, "b": 996.7}
+    },
+    {
+      "district": "Saakow",
+      "reasoning": "Juba pump irrigation and inland herding diversify production, but severe constraints on humanitarian presence limit reliable recovery services and help during lean periods. River flooding, changes in pump and transport costs and livestock seasonality support high monthly variability.",
+      "p": {"a": 1.44, "b": 6.56}, "gamma": {"a": 3.75, "b": 496.25}, "omega": {"a": 3.8, "b": 996.2}
+    },
+    {
+      "district": "Sablaale",
+      "reasoning": "The district's mix of inland herding and Shabelle-connected agricultural livelihoods creates exposure to both pasture deficits and floodplain disruptions. Insecurity and weak rural transport limit likely recovery access, while seasonal crop and livestock income and interruptions to commerce raise monthly variability.",
+      "p": {"a": 1.6, "b": 6.4}, "gamma": {"a": 3.25, "b": 496.75}, "omega": {"a": 3.2, "b": 996.8}
+    },
+    {
+      "district": "Sheikh",
+      "reasoning": "West Golis highland herding benefits from access to the Berbera–Burco trade corridor, which diversifies staple supplies and referral options. Pasture and milk remain seasonal, but connected markets justify a lower monthly variability prior than for isolated dryland settlements.",
+      "p": {"a": 3.0, "b": 7.0}, "gamma": {"a": 1.25, "b": 498.75}, "omega": {"a": 1.0, "b": 999.0}
+    },
+    {
+      "district": "Taleex",
+      "reasoning": "Northern Inland goat and sheep production leaves households reliant on livestock sales and purchased staples, with long journeys to higher-level services. Seasonal water and milk availability and changes in trade raise monthly variability, without assuming large or repeated population inflows.",
+      "p": {"a": 1.76, "b": 6.24}, "gamma": {"a": 2.25, "b": 497.75}, "omega": {"a": 2.0, "b": 998.0}
+    },
+    {
+      "district": "Tayeeglow",
+      "reasoning": "Lower-potential Bakool agropastoral production and sorghum purchases are vulnerable to limited market access and poor rains. Persistent security constraints lower the expected recovery contribution to exits, while lean seasons, variable yields and supply interruptions raise monthly variability.",
+      "p": {"a": 1.44, "b": 6.56}, "gamma": {"a": 3.25, "b": 496.75}, "omega": {"a": 3.3, "b": 996.7}
+    },
+    {
+      "district": "Waajid",
+      "reasoning": "Rainfed sorghum and livestock incomes are vulnerable to drought and costly supplies, with displacement hosting adding households dependent on purchases and assistance. Insecure routes limit consistent referrals; seasonal cereal-price changes and interruptions to deliveries raise monthly variability.",
+      "p": {"a": 2.0, "b": 8.0}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 5.4, "b": 1494.6}
+    },
+    {
+      "district": "Wanla Weyn",
+      "reasoning": "Rainfed sorghum and livestock production and links toward Mogadishu provide multiple food pathways, although poor rural households depend on seasonal wages. Town and corridor access permit some referrals, while variable harvests, flash flooding in exposed areas and road insecurity raise monthly variability.",
+      "p": {"a": 2.6, "b": 7.4}, "gamma": {"a": 5.5, "b": 994.5}, "omega": {"a": 4.2, "b": 1495.8}
+    },
+    {
+      "district": "Xarardheere",
+      "reasoning": "Rainfed cowpeas, pastoral income and a coastal fishing strip diversify production, but insecure access limits trade and treatment, and conflict-related departures were documented during the period. Seasonal harvests and fishing, combined with interruptions to commerce and population movement, raise monthly variability.",
+      "p": {"a": 1.44, "b": 6.56}, "gamma": {"a": 3.25, "b": 496.75}, "omega": {"a": 3.3, "b": 996.7}
+    },
+    {
+      "district": "Xudun",
+      "reasoning": "Northern Inland livestock income and bought grain dominate the food economy, while displaced households have less access to herd assets and distant services. Sparse recovery pathways temper the exit prior, and dry-season milk and water shortages and changes in mobility raise monthly variability.",
+      "p": {"a": 1.76, "b": 6.24}, "gamma": {"a": 2.5, "b": 497.5}, "omega": {"a": 2.2, "b": 997.8}
+    },
+    {
+      "district": "Xudur",
+      "reasoning": "The Bakool administrative center serves sorghum and livestock producers and hosts displaced households, but insecurity along supply routes limits food and care access beyond town. Some town services support a slightly higher exit prior than in more isolated Bakool districts, while drought, cereal supply disruptions and movement raise monthly variability.",
+      "p": {"a": 2.2, "b": 7.8}, "gamma": {"a": 6.5, "b": 993.5}, "omega": {"a": 5.1, "b": 1494.9}
+    },
+    {
+      "district": "Zeylac",
+      "reasoning": "Guban herding is exposed to heat and water shortages, but coastal activity and trade toward Djibouti diversify food and earnings. Long referral distances temper the expected recovery contribution to exits, while trade partly buffers seasonal changes in pasture, milk and water costs.",
+      "p": {"a": 2.4, "b": 7.6}, "gamma": {"a": 1.75, "b": 498.25}, "omega": {"a": 1.5, "b": 998.5}
+    }
+  ]
+}

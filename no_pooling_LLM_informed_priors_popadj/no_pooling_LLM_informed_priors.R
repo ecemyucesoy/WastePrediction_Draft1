@@ -393,7 +393,7 @@ pool_priors_horizontal <- function(prior_list, weights = NULL) {
 
 # Horizontal-pooling models (set to character(0) to switch them off; remove ids to fit fewer):
 #   <llm>_pooled_h      horizontal pool of that LLM's 10 runs
-#   all_llms_pooled_h   horizontal pool of the three <llm>_pooled_h priors
+#   all_llms_pooled_h   horizontal pool of ALL runs of all three LLMs at once (30 runs, equal weights)
 # They are additional models next to the vertical ones (same fits, tables and comparison, see
 # report_pooling_comparison()). Each id costs one full-data fit and one fit per CV scheme.
 HORIZONTAL_IDS <- c(paste0(LLM_NAMES, "_pooled_h"), "all_llms_pooled_h")
@@ -519,7 +519,10 @@ load_llm_priors <- function() {
     .write_prior_summary(priors[[id]], "pooled_runs_horizontal", file.path(SENS_OUT_DIR, sprintf("prior_summary_%s.csv", id)))
   }
   if ("all_llms_pooled_h" %in% HORIZONTAL_IDS) {
-    priors[["all_llms_pooled_h"]] <- pool_priors_horizontal(unname(priors[paste0(LLM_NAMES, "_pooled_h")]))
+    # ONE horizontal pool over every individual run prompt of every LLM (equal weight per run), NOT a pool of the
+    # per-LLM horizontal pools: each of those is already moment-matched to a Beta, so re-pooling them would match twice.
+    all_run_ids <- unlist(lapply(LLM_NAMES, function(llm) sprintf("%s_run%02d", llm, discover_prior_runs(llm))))
+    priors[["all_llms_pooled_h"]] <- pool_priors_horizontal(unname(priors[all_run_ids]))
     .write_prior_summary(priors[["all_llms_pooled_h"]], "pooled_llms_horizontal", file.path(SENS_OUT_DIR, "prior_summary_all_llms_pooled_h.csv"))
   }
   # Uniform-prior benchmark: Beta(1, 1) for every district and parameter

@@ -73,7 +73,7 @@ model {
     p[d]     ~ beta(p_global     * kappa_p,     (1 - p_global)     * kappa_p);
     gamma[d] ~ beta(gamma_global * kappa_gamma, (1 - gamma_global) * kappa_gamma);
     omega[d] ~ beta(omega_global * kappa_omega, (1 - omega_global) * kappa_omega);
-    P0[d]    ~ lognormal(log(2000), 2);   // median 2000 SAM; 90% interval ~75-54,000
+    P0[d]    ~ lognormal(log(1000), 2.5);   // median 1000 prevalent cases; 90% interval ~16-61,000
   }
 
   // Likelihood: variance is affine in previous prevalence (from proof)

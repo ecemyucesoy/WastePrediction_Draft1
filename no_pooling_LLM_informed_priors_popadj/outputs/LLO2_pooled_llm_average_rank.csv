@@ -1,0 +1,13 @@
+Sample,Point,chatgpt_pooled
+test (held-out),8th,1
+test (held-out),9th,1
+test (held-out),All,1
+test (held-out),mean of the points,1
+train (in-sample),All,1
+train (in-sample),mean of the points,1
+train (in-sample),t2,1
+train (in-sample),t3,1
+train (in-sample),t4,1
+train (in-sample),t5,1
+train (in-sample),t6,1
+train (in-sample),t7,1

@@ -1,0 +1,536 @@
+{
+  "_metadata": {
+    "filename": "priors_llm.json",
+    "period": "2017–2021",
+    "district_count": 74,
+    "calibration": "These are context-only elicited priors, not empirical parameter estimates. Approximate prior means span 0.19–0.33 for monthly exit probability, 0.003–0.008 for monthly incidence, and 0.0015–0.0045 for the total standard deviation of monthly incidence. The absolute scales are judgmental anchors: the contextual sources support relative shifts more directly than they support absolute rates. For each Beta distribution, the center is a/(a+b), with a+b set separately to reflect confidence. Check sensitivity to the common scale anchors before using posterior burden estimates operationally.",
+    "interpretation": "Livelihood footprints are not under-five population weights. Where the share of children exposed, the reliability of outreach, or the reach of household safeguards could not be established, shifts are modest and priors are broader. Documented access barriers inform p, but are not treated as evidence about fatal exits. Documented displacement stocks inform gamma where they indicate concentrated exposure; they do not, by themselves, raise omega. Missing evidence widens a prior rather than raising its center.",
+    "source_notes": [
+      "The specified FSNAU Tools URL was inaccessible. The alternative was FSNAU's Baseline Reports Archives, including the joint 2016 household-economy profiles, used with the 2015 FSNAU–FEWS NET livelihood map and FEWS NET's district-by-livelihood units. ([]())",
+      "Seasonal evidence was limited to separable crop, livestock, rainfall, flood, market, and employment material from FSNAU and FEWS NET releases and outlooks, checked against FAO SWALIM river monitoring. The 2017 dry seasons, subsequent river floods, and the late-period dry seasons were used to distinguish recurring mechanisms from one-off conditions. ([fews.net](https://fews.net/sites/default/files/documents/reports/Somalia%20Food%20Security%20Outlook_022017.pdf?utm_source=openai#page=2))",
+      "Health evidence came from the WHO-supported service-readiness assessment, the health-access sections of the Somali Health and Demographic Survey, and programme descriptions from UNICEF, MSF, and ICRC. Comparable district-level effective CMAM coverage across 2017–2021 was not verified; facility, referral, and outreach evidence was used without assuming catchment-wide access. FSNAU nutrition survey reports were not used. ([data-archive.hhfa.online](https://data-archive.hhfa.online/index.php/catalog/130?utm_source=openai))",
+      "Access evidence came from OCHA reporting on movement restrictions and roadblocks, the UN's Xudur access account, and contextual reporting on restricted routes. Restrictions documented for one corridor were not imputed to every nearby settlement. ([unocha.org](https://www.unocha.org/publications/report/somalia/somalia-humanitarian-fund-annual-report-2021?utm_source=openai))",
+      "Displacement evidence came from IOM DTM settlement stocks and movement monitoring, and UNHCR PRMN flow reporting. Middle Juba is not covered in the IOM round-one atlas; UNHCR flow reports and contextual access evidence were used instead, without treating an unknown displaced share as zero. ([dtm.iom.int](https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/IOM_DTM_Somalia_Baseline2_Round1_Atlas_31082022_0.pdf?utm_source=openai#page=2))"
+    ]
+  },
+  "districts": [
+    {
+      "district": "Adan Yabaal",
+      "reasoning": "Cowpea-belt farms and coastal pastoral settlements offer different food sources, but poor households in both need cash for staples when output falls. Rural travel and insecurity suggest delayed referrals without establishing the net effect on exits; weak rains can cut crop earnings and milk together, although fishing exposure is confined to the coast.",
+      "p": {"a": 2.52, "b": 9.48},
+      "gamma": {"a": 3.3, "b": 596.7},
+      "omega": {"a": 2.55, "b": 847.45}
+    },
+    {
+      "district": "Afgooye",
+      "reasoning": "Shabelle farming and access to Mogadishu markets provide alternatives for some households, but farm workers and displaced families can still lose food purchasing power when work stops. Proximity to referral services supports a modest p increase, not uniform access; river breaches can interrupt farm wages, safe water and travel in the same months. ([faoswalim.org](https://faoswalim.org/resources/site_files/SOM_BALCAD_FLOODING_SWALIM_24072020_A3.pdf?utm_source=openai#page=1))",
+      "p": {"a": 4.5, "b": 13.5},
+      "gamma": {"a": 4.06, "b": 695.94},
+      "omega": {"a": 3.9, "b": 996.1}
+    },
+    {
+      "district": "Afmadow",
+      "reasoning": "Cattle and goat keeping, pockets of cultivation and border trade provide alternatives, but households with few animals still buy staples from limited cash earnings. Care documented at Dhobley does not establish continuity for scattered herders; dry spells can reduce milk and livestock earnings just as water costs rise. ([msf.org](https://www.msf.org/international-activity-report-2018/somalia?utm_source=openai))",
+      "p": {"a": 3.08, "b": 10.92},
+      "gamma": {"a": 3.52, "b": 636.48},
+      "omega": {"a": 2.98, "b": 897.02}
+    },
+    {
+      "district": "Baardheere",
+      "reasoning": "Juba pump irrigation can sustain food and work in ordinary months, but poorer riverbank households depend on farm wages and pastoral households depend on livestock sales. Episodic pediatric support is not evidence of continuous treatment access; recurring inundation can disrupt fields, water and journeys together. ([fews.net](https://fews.net/east-africa/somalia/food-security-outlook/june-2018?utm_source=openai))",
+      "p": {"a": 3.64, "b": 12.36},
+      "gamma": {"a": 4.02, "b": 665.98},
+      "omega": {"a": 3.7, "b": 946.3}
+    },
+    {
+      "district": "Badhaadhe",
+      "reasoning": "Juba pastoral livelihoods and a coastal rainfed strip leave poor households exposed through cattle, crops or purchased staples, with few interchangeable income sources for some families. Long referral journeys are plausible but outreach reach is unverified; bad rains can reduce both milk and farm work without affecting all settlements equally.",
+      "p": {"a": 2.4, "b": 9.6},
+      "gamma": {"a": 3.02, "b": 546.98},
+      "omega": {"a": 2.48, "b": 797.52}
+    },
+    {
+      "district": "Baki",
+      "reasoning": "West Golis herding and drier coastal-fringe livelihoods make small-herd families dependent on purchased food and seasonal water access. Dispersed settlements can make repeat care visits costly, though outreach continuity is unknown; seasonal pressure on milk and water spending is plausible without assuming that upland and coastal households move in lockstep.",
+      "p": {"a": 2.76, "b": 9.24},
+      "gamma": {"a": 2.7, "b": 597.3},
+      "omega": {"a": 2.24, "b": 797.76}
+    },
+    {
+      "district": "Balcad",
+      "reasoning": "Irrigated Shabelle farming and inland or coastal livelihoods give households different buffers, but poorer farm workers lose wages when fields flood. The capital corridor may help some referrals without securing repeat visits for outlying villages; river breaches can interrupt water, employment and roads concurrently. ([faoswalim.org](https://faoswalim.org/resources/site_files/SOM_BALCAD_FLOODING_SWALIM_24072020_A3.pdf?utm_source=openai#page=1))",
+      "p": {"a": 3.68, "b": 12.32},
+      "gamma": {"a": 3.9, "b": 646.1},
+      "omega": {"a": 3.75, "b": 946.25}
+    },
+    {
+      "district": "Banadir",
+      "reasoning": "Mogadishu's hospitals and partner services justify a modestly higher p, but proximity does not overcome cost, insecurity or interrupted care for every household. Persistent displacement and insecure urban earnings raise exposure where water and food must be purchased; arrival surges and evictions can disrupt work and assistance together, although not across the entire urban population at once. ([blogs.icrc.org](https://blogs.icrc.org/somalia/2019/03/27/somalia-the-icrc-is-still-committed-to-somalia/?utm_source=openai))",
+      "p": {"a": 6.2, "b": 13.8},
+      "gamma": {"a": 4.9, "b": 745.1},
+      "omega": {"a": 3.6, "b": 996.4}
+    },
+    {
+      "district": "Bandarbeyla",
+      "reasoning": "Northern Inland herding and Coastal Deeh fishing offer distinct income sources, but households with few animals or little fishing equipment remain dependent on purchased staples. Poor road links make referral continuity uncertain; rough-sea months can cut coastal earnings while inland dry months raise water costs, with only partial overlap across households.",
+      "p": {"a": 2.64, "b": 9.36},
+      "gamma": {"a": 2.91, "b": 597.09},
+      "omega": {"a": 2.32, "b": 797.68}
+    },
+    {
+      "district": "Baraawe",
+      "reasoning": "The coastal town and surrounding rainfed and riverine farms provide fishing, crops and wage work, but land-poor families cannot rely on all three. Roads and insecurity can disrupt repeat care, and wet-season damage to maize, roads and water sources can raise exposure together in farming settlements; fishing need not follow the same calendar.",
+      "p": {"a": 2.73, "b": 10.27},
+      "gamma": {"a": 3.42, "b": 596.58},
+      "omega": {"a": 2.85, "b": 847.15}
+    },
+    {
+      "district": "Baydhaba",
+      "reasoning": "A long-standing referral hospital and partner pediatric care support faster exits for reachable families, but transport and continuity remain uncertain for rural and newly displaced households. Rainfed sorghum livelihoods and sustained displacement concentrate children in households with precarious earnings; failed rains can remove farm jobs and drive arrivals just as demand for water and assistance rises. ([unsom.unmissions.org](https://unsom.unmissions.org/en/node/52776?utm_source=openai))",
+      "p": {"a": 5.7, "b": 14.3},
+      "gamma": {"a": 5.25, "b": 744.75},
+      "omega": {"a": 4.1, "b": 995.9}
+    },
+    {
+      "district": "Belet Weyne",
+      "reasoning": "The town offers referral and market options, but these are less dependable for poor riverbank households and families uprooted by floods. Pump-irrigated farming and urban day labor expose different households in ordinary months; repeated flooding can interrupt both livelihoods, displace families and contaminate water at once. ([fews.net](https://fews.net/east-africa/somalia/food-security-outlook/june-2018?utm_source=openai))",
+      "p": {"a": 4.48, "b": 11.52},
+      "gamma": {"a": 4.76, "b": 695.24},
+      "omega": {"a": 4.5, "b": 995.5}
+    },
+    {
+      "district": "Belet Xaawo",
+      "reasoning": "Border commerce offers income beyond livestock, but poor traders, casual workers and displaced families are vulnerable when crossings or local trade are interrupted. Cross-border proximity is not evidence of dependable referral completion; conflict-related movements and disruption of earnings can coincide, although their frequency and reach are uncertain. ([ecoi.net](https://www.ecoi.net/en/file/local/2058073/UNHCR_Somalia_PRMN_Dashboard%20-%20July%202021.pdf?utm_source=openai#page=1))",
+      "p": {"a": 2.99, "b": 10.01},
+      "gamma": {"a": 3.6, "b": 596.4},
+      "omega": {"a": 2.98, "b": 847.02}
+    },
+    {
+      "district": "Berbera",
+      "reasoning": "Port work and trade provide a less rainfall-dependent income option for some town households, whereas low-income casual workers and Guban herders still face high water costs and limited purchasing power. Town-based referral is more plausible than for outlying herders; coastal dry spells and livestock trade cycles can still affect several groups, but not necessarily in the same months. ([fews.net](https://fews.net/east-africa/somalia/food-security-outlook/october-2018?utm_source=openai))",
+      "p": {"a": 5.4, "b": 12.6},
+      "gamma": {"a": 2.88, "b": 717.12},
+      "omega": {"a": 2.2, "b": 1097.8}
+    },
+    {
+      "district": "Borama",
+      "reasoning": "The urban service center and nearby northwestern agropastoral zone offer more routes to food and care than an entirely remote grazing district, but low-income families cannot necessarily use them. Harvest and milk shortfalls still matter for rural children; the town's less rainfall-dependent work limits the assumed district-wide swing, without implying that urban purchasing power is secure.",
+      "p": {"a": 6.09, "b": 14.91},
+      "gamma": {"a": 2.81, "b": 737.19},
+      "omega": {"a": 2.09, "b": 1097.91}
+    },
+    {
+      "district": "Bossaso",
+      "reasoning": "Port jobs and established services provide options, but displaced and low-wage households cannot rely on trade volumes to pay for diverse food, safe water or repeat visits. Trade shifts and arrivals can jointly strain earnings and settlement services, while the wider urban economy makes a fully synchronized district-wide shock less likely. ([fsnau.org](https://fsnau.org/downloads/SOMALIA-Food-Security-Outlook-June-2021-January-2022.pdf?utm_source=openai#page=4))",
+      "p": {"a": 5.32, "b": 13.68},
+      "gamma": {"a": 4.2, "b": 695.8},
+      "omega": {"a": 3.15, "b": 1046.85}
+    },
+    {
+      "district": "Bu'aale",
+      "reasoning": "Juba river farming and adjacent cattle and goat livelihoods sustain food and wages when water is manageable, but poorer households have few reserves when output or trade fails. Middle Juba's access constraints support a lower, broad p; fluctuating river conditions can disrupt crops, jobs and water together, while displacement reach remains uncertain. ([data.unhcr.org](https://data.unhcr.org/es/documents/download/73568?utm_source=openai#page=32))",
+      "p": {"a": 2.09, "b": 8.91},
+      "gamma": {"a": 3.52, "b": 546.48},
+      "omega": {"a": 3.06, "b": 796.94}
+    },
+    {
+      "district": "Bulo Burto",
+      "reasoning": "Shabelle pump-irrigated farms and surrounding pastoral households expose children through both seasonal wages and livestock income. Documented road blockades impede dependable referrals and can cut trade and assistance when households need them; river flooding adds a separate pathway for simultaneous losses of crops, work and safe water. ([fews.net](https://fews.net/east-africa/somalia/food-security-outlook/october-2021?utm_source=openai))",
+      "p": {"a": 2.47, "b": 10.53},
+      "gamma": {"a": 4.29, "b": 645.71},
+      "omega": {"a": 3.87, "b": 896.13}
+    },
+    {
+      "district": "Burco",
+      "reasoning": "The livestock market and urban services broaden options relative to purely pastoral districts, but poor traders, herders and agropastoral households still face food and water costs when earnings drop. Town-based care is more plausible than regular access from the Hawd; recurring poor pasture and weak harvests can depress rural incomes and trading activity together. ([fews.net](https://fews.net/east-africa/somalia/key-message-update/january-2018?utm_source=openai))",
+      "p": {"a": 5.32, "b": 13.68},
+      "gamma": {"a": 3.6, "b": 716.4},
+      "omega": {"a": 2.91, "b": 1017.09}
+    },
+    {
+      "district": "Burtinle",
+      "reasoning": "Hawd pastoral families with small herds buy staples and depend heavily on milk and saleable animals, while roadside trade adds an option for some town households. Corridor access does not ensure repeat visits for mobile families; dry-season pressure on milk and water costs can affect many herders, with uncertain protection from migration or credit.",
+      "p": {"a": 3.22, "b": 10.78},
+      "gamma": {"a": 3.15, "b": 626.85},
+      "omega": {"a": 2.76, "b": 917.24}
+    },
+    {
+      "district": "Buuhoodle",
+      "reasoning": "Hawd pastoralism and cross-border exchange underpin food purchases, but households with few animals are exposed when milk and sale income fall. The border gives some households alternative routes without proving dependable referrals; dry-season water costs and intermittent disruption of movement can overlap. ([crisisresponse.iom.int](https://crisisresponse.iom.int/response/somalia-crisis-response-plan-2020?utm_source=openai))",
+      "p": {"a": 2.73, "b": 10.27},
+      "gamma": {"a": 3.42, "b": 596.58},
+      "omega": {"a": 2.89, "b": 847.11}
+    },
+    {
+      "district": "Buur Hakaba",
+      "reasoning": "Bay's higher- and lower-potential sorghum areas share dependence on rainfed harvests and seasonal farm wages; the recorded displaced population is less concentrated than in Baydhaba. A main-road town does not establish care access from outlying villages; poor rains can reduce wages, household stocks and grain purchasing power at the same time. ([s3.eu-west-1.amazonaws.com](https://s3.eu-west-1.amazonaws.com/sheltercluster.org/public/docs/iom_dtm_somalia_drought_analysis_01_2022.pdf#page=7))",
+      "p": {"a": 3.3, "b": 11.7},
+      "gamma": {"a": 3.77, "b": 646.23},
+      "omega": {"a": 3.24, "b": 896.76}
+    },
+    {
+      "district": "Cabudwaaq",
+      "reasoning": "Hawd livestock and cross-border trading support food purchases, but mobile families with few animals have limited cash for diverse foods or water. Travel and mobility complicate continuity of care; dry spells can raise water costs while lowering milk and animal-sale income, but border trade can partly offset this for some families. ([crisisresponse.iom.int](https://crisisresponse.iom.int/response/somalia-crisis-response-plan-2020?utm_source=openai))",
+      "p": {"a": 2.94, "b": 11.06},
+      "gamma": {"a": 3.31, "b": 596.69},
+      "omega": {"a": 2.81, "b": 847.19}
+    },
+    {
+      "district": "Cadaado",
+      "reasoning": "Town trade and Hawd–Addun herding create different income options, but small-herd families have few substitutes for lost milk and sales. Town services are a plausible referral option without establishing outreach reach; widespread dry spells can raise water costs as food from livestock and herd income fall.",
+      "p": {"a": 3.6, "b": 11.4},
+      "gamma": {"a": 3.25, "b": 646.75},
+      "omega": {"a": 2.7, "b": 897.3}
+    },
+    {
+      "district": "Cadale",
+      "reasoning": "Cowpea production and coastal goat keeping and fishing provide different sources of food and cash, but households with few productive assets still buy staples. Scattered villages face potentially costly referrals; failed rains can hit fields and livestock together, whereas rough seas primarily affect fishing families and do not justify a uniformly large swing.",
+      "p": {"a": 2.64, "b": 9.36},
+      "gamma": {"a": 3.03, "b": 571.97},
+      "omega": {"a": 2.4, "b": 797.6}
+    },
+    {
+      "district": "Caluula",
+      "reasoning": "East Golis goats, frankincense and fishing diversify livelihoods, but households without boats or productive trees are exposed to costly food and water purchases. Remote settlements make referral continuity uncertain; sea conditions and upland dry spells produce seasonal losses, but their effects need not peak district-wide together.",
+      "p": {"a": 2.52, "b": 9.48},
+      "gamma": {"a": 2.7, "b": 547.3},
+      "omega": {"a": 2.16, "b": 797.84}
+    },
+    {
+      "district": "Caynabo",
+      "reasoning": "Northern Inland small-stock herding supports milk and cash purchases, with less protection for households holding few saleable animals. Mobile herders may struggle to complete referrals; water purchases and falling milk can coincide during the dry season, but the extent to which mobility and kin support buffer children is uncertain.",
+      "p": {"a": 2.86, "b": 10.14},
+      "gamma": {"a": 3.12, "b": 596.88},
+      "omega": {"a": 2.61, "b": 847.39}
+    },
+    {
+      "district": "Ceel Afweyn",
+      "reasoning": "East Golis and Northern Inland herding expose low-asset households to costly water and periods of low milk availability, even where some families can diversify income. Dispersed settlement and disrupted travel make repeat referrals uncertain; dry spells can spread across grazing areas, while local disruptions are not assumed to reach all children.",
+      "p": {"a": 2.73, "b": 10.27},
+      "gamma": {"a": 3.13, "b": 576.87},
+      "omega": {"a": 2.55, "b": 797.45}
+    },
+    {
+      "district": "Ceel Barde",
+      "reasoning": "Bakool's border rangelands and adjacent crop–livestock settlements leave poorer families dependent on livestock terms of trade, water access and purchased staples. Documented displacement is evidence of disruption, not a verified large host share; long referral travel supports a modest p reduction, while recurrent dry spells can raise water costs as herding income falls. ([ecoi.net](https://www.ecoi.net/en/file/local/2056012/UNHCR_Somalia_PRMN_InternalDisplacements_June_2021.pdf?utm_source=openai#page=1))",
+      "p": {"a": 2.46, "b": 9.54},
+      "gamma": {"a": 3.44, "b": 571.56},
+      "omega": {"a": 2.72, "b": 797.28}
+    },
+    {
+      "district": "Ceel Buur",
+      "reasoning": "Cowpea farming and Addun herding give some households alternatives, but dry periods can remove both crop income and household milk. Insecurity and scattered settlements make routine treatment continuity doubtful; when rainfall fails across both zones, rising water costs can coincide with weaker food purchasing power.",
+      "p": {"a": 2.28, "b": 9.72},
+      "gamma": {"a": 3.54, "b": 596.46},
+      "omega": {"a": 2.94, "b": 837.06}
+    },
+    {
+      "district": "Ceel Dheere",
+      "reasoning": "Cowpea fields, inland herds and Coastal Deeh livelihoods provide different income streams, but remote, low-asset families remain dependent on staple and water purchases. Insecurity and distance plausibly hinder repeat visits; rainfall failure can depress crop and livestock income together, with fishing interruptions affecting only part of the district.",
+      "p": {"a": 2.28, "b": 9.72},
+      "gamma": {"a": 3.42, "b": 596.58},
+      "omega": {"a": 2.72, "b": 797.28}
+    },
+    {
+      "district": "Ceel Waaq",
+      "reasoning": "Southern Inland herding and some marginal cropping make milk, animal sales and purchased grain important to poor border households. Distance and unreliable overland movement can delay continuity of care, though actual outreach is not established; dry months can reduce milk and earnings as water and grain become harder to afford.",
+      "p": {"a": 2.4, "b": 9.6},
+      "gamma": {"a": 3.54, "b": 596.46},
+      "omega": {"a": 2.72, "b": 797.28}
+    },
+    {
+      "district": "Ceerigaabo",
+      "reasoning": "The regional town, East Golis livelihoods and inland goat and sheep herding provide varied sources of income, but poorer rural households still face costly water and limited food purchases. Town referrals are more plausible than reliable access from distant villages; dry-season pressures recur, with uncertain overlap across upland and inland communities.",
+      "p": {"a": 4.0, "b": 12.0},
+      "gamma": {"a": 3.03, "b": 626.97},
+      "omega": {"a": 2.55, "b": 897.45}
+    },
+    {
+      "district": "Dhuusamarreeb",
+      "reasoning": "The service town and surrounding Hawd–Addun livelihoods create different exposures; poor herders can lose both milk and the cash needed for market food. Documented programme visits establish a service option, not long-run coverage; regional drought can lower both milk and sale income while increasing water spending. ([msf.org](https://www.msf.org/international-activity-report-2018/somalia?utm_source=openai))",
+      "p": {"a": 4.0, "b": 12.0},
+      "gamma": {"a": 3.45, "b": 636.55},
+      "omega": {"a": 2.79, "b": 897.21}
+    },
+    {
+      "district": "Diinsoor",
+      "reasoning": "Sorghum farms and poorer rainfed margins leave labor-dependent households exposed when the harvest and work calendar fail; displacement adds a second vulnerable group. Hard-to-reach settlements make referral completion uncertain, and failed rains can simultaneously reduce grain stocks and wage income as reliance on markets increases. ([s3.eu-west-1.amazonaws.com](https://s3.eu-west-1.amazonaws.com/sheltercluster.org/public/docs/iom_dtm_somalia_drought_analysis_01_2022.pdf#page=7))",
+      "p": {"a": 2.6, "b": 10.4},
+      "gamma": {"a": 4.03, "b": 645.97},
+      "omega": {"a": 3.42, "b": 896.58}
+    },
+    {
+      "district": "Doolow",
+      "reasoning": "Border commerce and irrigated farming provide work, but persistent displacement leaves many households dependent on casual income, assistance and shared water services. Documented programme visits justify only a small p increase without continuity evidence; new arrivals and river or crossing disruptions can coincide with pressure on water, jobs and referrals. ([crisisresponse.iom.int](https://crisisresponse.iom.int/response/somalia-crisis-response-plan-2020?utm_source=openai))",
+      "p": {"a": 4.16, "b": 11.84},
+      "gamma": {"a": 4.83, "b": 695.17},
+      "omega": {"a": 3.61, "b": 946.39}
+    },
+    {
+      "district": "Eyl",
+      "reasoning": "Coastal Deeh fishing and inland herding give some families alternative earnings, but remote households still buy staples and face water costs. Access to repeated care is uncertain; fishing downtime and declining pastoral milk count as separate seasonal pressures, with only partial district-wide overlap.",
+      "p": {"a": 2.76, "b": 9.24},
+      "gamma": {"a": 2.91, "b": 597.09},
+      "omega": {"a": 2.38, "b": 847.62}
+    },
+    {
+      "district": "Gaalkacyo",
+      "reasoning": "Documented pediatric and hospital support gives some urban families a credible path to care, but access differs across the city, displacement sites and rural herding areas. Poor displaced families rely on cash and settlement services; arrivals or conflict interruptions can coincide with rising water costs and thinner casual earnings, while not affecting the whole district uniformly. ([msf.org](https://www.msf.org/international-activity-report-2018/somalia?utm_source=openai))",
+      "p": {"a": 5.22, "b": 12.78},
+      "gamma": {"a": 4.48, "b": 695.52},
+      "omega": {"a": 3.42, "b": 946.58}
+    },
+    {
+      "district": "Galdogob",
+      "reasoning": "Hawd herding and border trade provide different sources of purchasing power, but milk loss and water costs weigh most on small-herd households. Cross-border options do not establish timely or affordable referrals; seasonal herd stress can be widespread even if town traders retain more room to substitute income sources.",
+      "p": {"a": 3.22, "b": 10.78},
+      "gamma": {"a": 2.94, "b": 597.06},
+      "omega": {"a": 2.38, "b": 847.62}
+    },
+    {
+      "district": "Garbahaarey",
+      "reasoning": "Pastoral and agropastoral households around the Gedo service town depend on milk, rainfed output and sales, with few reserves for poorer families. Documented pediatric support was episodic rather than proof of routine treatment access; poor rains can curtail crop work and herding returns as food and water costs rise. ([msf.org](https://www.msf.org/international-activity-report-2018/somalia?utm_source=openai))",
+      "p": {"a": 3.45, "b": 11.55},
+      "gamma": {"a": 3.54, "b": 596.46},
+      "omega": {"a": 2.98, "b": 897.02}
+    },
+    {
+      "district": "Garoowe",
+      "reasoning": "Administrative and trading work provides alternatives to livestock income, and urban services and partner presence support a modest p increase without implying equal access. Displaced and low-income families still pay for food and water; drought-linked arrivals can coincide with costly water, but more stable urban earnings can cushion part of the district. ([fsnau.org](https://fsnau.org/products/baseline-reports/archives?utm_source=openai))",
+      "p": {"a": 6.4, "b": 13.6},
+      "gamma": {"a": 3.6, "b": 716.4},
+      "omega": {"a": 2.6, "b": 1037.4}
+    },
+    {
+      "district": "Gebiley",
+      "reasoning": "Northwest agropastoral households can combine grain production, livestock and market sales, although land-poor families remain dependent on wages and purchased food. The corridor toward Hargeysa makes referral easier for some; Gu and Karan failures can still jointly cut labor and grain supplies, so a relatively lower incidence center does not imply negligible swings. ([fsnau.org](https://fsnau.org/downloads/FSNAU-FEWS%20NET-2020-Post-Gu-Technical-Release-30-September-2020-%28English-Version%29.pdf?utm_source=openai#page=1))",
+      "p": {"a": 4.59, "b": 12.41},
+      "gamma": {"a": 2.88, "b": 717.12},
+      "omega": {"a": 2.7, "b": 997.3}
+    },
+    {
+      "district": "Hargeysa",
+      "reasoning": "Hargeysa's service economy and documented mobile care in Dami support a higher p center, but outreach evidence does not establish uninterrupted access or safe water for all peripheral settlements. Persistent deprivation in those settlements keeps the incidence center above that of a better-buffered urban population; diverse livelihoods elsewhere limit the assumed district-wide swing from any one seasonal shock. ([unicef.org](https://www.unicef.org/somalia/stories/mobile-clinics-bring-healthcare-and-nutrition-services-communities?utm_source=openai))",
+      "p": {"a": 7.26, "b": 14.74},
+      "gamma": {"a": 3.76, "b": 796.24},
+      "omega": {"a": 2.53, "b": 1097.47}
+    },
+    {
+      "district": "Hobyo",
+      "reasoning": "Coastal fishing and Addun herding leave low-asset families dependent on purchased staples when catches, milk or wages fall. Distance and difficult transport make referrals uncertain; drought can synchronize water and livestock losses inland, while sea conditions add a partly separate coastal income cycle.",
+      "p": {"a": 2.64, "b": 9.36},
+      "gamma": {"a": 3.18, "b": 596.82},
+      "omega": {"a": 2.72, "b": 847.28}
+    },
+    {
+      "district": "Iskushuban",
+      "reasoning": "Northern Inland herds, East Golis activities and coastal fishing give households unequal access to food and cash, with small producers relying heavily on purchases. Sparse settlement and rough routes make repeat referrals uncertain; low rainfall can depress milk and raise water costs across the inland majority of the livelihood footprint, while fishing disruptions need not align.",
+      "p": {"a": 2.6, "b": 10.4},
+      "gamma": {"a": 3.03, "b": 596.97},
+      "omega": {"a": 2.55, "b": 847.45}
+    },
+    {
+      "district": "Jalalaqsi",
+      "reasoning": "Shabelle pump irrigation and surrounding pastoral livelihoods mean riverbank laborers and herders face different ordinary food and wage risks. Road interruptions and flood exposure can delay referrals; river breaches can wipe out farm work and compromise water and transport in the same months. ([faoswalim.org](https://faoswalim.org/resources/site_files/SOM_WATER_SHABELLE_RIVER_BREAKAGES_SWALIM_02092020_A3_005.pdf?utm_source=openai#page=1))",
+      "p": {"a": 2.73, "b": 10.27},
+      "gamma": {"a": 3.9, "b": 621.1},
+      "omega": {"a": 3.51, "b": 896.49}
+    },
+    {
+      "district": "Jamaame",
+      "reasoning": "Gravity-irrigated Juba farms can produce food and wages in ordinary months, but land-poor workers have little protection when inundation removes both. Rural access restrictions justify a lower but broad p; documented major flood losses support a higher omega because crop, work, water and transport disruptions can overlap. ([fews.net](https://fews.net/east-africa/somalia/food-security-outlook/june-2018?utm_source=openai))",
+      "p": {"a": 2.28, "b": 9.72},
+      "gamma": {"a": 4.55, "b": 645.45},
+      "omega": {"a": 4.04, "b": 945.96}
+    },
+    {
+      "district": "Jariiban",
+      "reasoning": "Addun livestock and Coastal Deeh fishing support milk and sales, but water and staple purchases remain hard for families with few animals or limited fishing assets. Inland mobility and coastal distance can interrupt attendance; dry-season income and water pressures can span the pastoral area, while sea-related losses are more localized.",
+      "p": {"a": 2.52, "b": 9.48},
+      "gamma": {"a": 3.12, "b": 596.88},
+      "omega": {"a": 2.64, "b": 847.36}
+    },
+    {
+      "district": "Jilib",
+      "reasoning": "Lower Juba basin farms and adjacent rainfed and pastoral livelihoods leave poorer households dependent on agricultural work and affordable grain. Middle Juba's chronic access barriers support a low, wide p; flooding can hit fields, wages, water and transport at once, though restricted access limits what can be established about the exposed share. ([data.unhcr.org](https://data.unhcr.org/es/documents/download/73568?utm_source=openai#page=32))",
+      "p": {"a": 2.09, "b": 8.91},
+      "gamma": {"a": 3.74, "b": 546.26},
+      "omega": {"a": 3.32, "b": 826.68}
+    },
+    {
+      "district": "Jowhar",
+      "reasoning": "A regional center offers referral options, and Shabelle gravity irrigation can sustain employment, but poorer riverbank families rely heavily on that work and on passable roads. Repeated river breaches can remove earnings, compromise drinking water and displace households at the same time, supporting a high omega despite some town-based alternatives. ([faoswalim.org](https://faoswalim.org/resources/site_files/SOM_BALCAD_FLOODING_SWALIM_24072020_A3.pdf?utm_source=openai#page=1))",
+      "p": {"a": 4.32, "b": 11.68},
+      "gamma": {"a": 4.56, "b": 695.44},
+      "omega": {"a": 4.41, "b": 1045.59}
+    },
+    {
+      "district": "Kismaayo",
+      "reasoning": "Long-standing hospital and stabilization services support a higher p for families who can reach them, but displaced settlements and the rural catchment face uneven access. Port activity does not guarantee earnings or safe water for poor households; arrivals, lost farm work in the wider area and interruptions to urban casual income can coincide without a uniform district-wide shock. ([blogs.icrc.org](https://blogs.icrc.org/somalia/2019/03/27/somalia-the-icrc-is-still-committed-to-somalia/?utm_source=openai))",
+      "p": {"a": 6.0, "b": 14.0},
+      "gamma": {"a": 4.41, "b": 695.59},
+      "omega": {"a": 3.4, "b": 996.6}
+    },
+    {
+      "district": "Kurtunwaarey",
+      "reasoning": "Lower Shabelle riverine and rainfed belts support maize and farm jobs, but workers without land are vulnerable when production falls and staple prices rise. Insecurity and travel barriers plausibly interrupt care; flood and rainfall shocks can disrupt labor and water together, with uncertain reach beyond the more exposed settlements. ([ecoi.net](https://www.ecoi.net/en/file/local/2058612/REACH_SOM_Factsheet_Assessment-of-Hard-to-Reach-Areas_June_2021.pdf#page=1))",
+      "p": {"a": 2.47, "b": 10.53},
+      "gamma": {"a": 3.88, "b": 621.12},
+      "omega": {"a": 3.06, "b": 846.94}
+    },
+    {
+      "district": "Laas Caanood",
+      "reasoning": "The trading town provides a referral option between Northern Inland and Hawd grazing areas, but repeat use by poor or mobile households is not established. Income from small herds and purchased food remains vulnerable to dry-season pressure, with recurring milk declines and increased water spending more widespread than town-specific disruptions. ([blogs.icrc.org](https://blogs.icrc.org/somalia/2019/09/13/health-activities-in-somalia-2/?utm_source=openai))",
+      "p": {"a": 3.75, "b": 11.25},
+      "gamma": {"a": 3.3, "b": 646.7},
+      "omega": {"a": 2.7, "b": 897.3}
+    },
+    {
+      "district": "Laasqoray",
+      "reasoning": "East Golis frankincense, goats and fishing provide seasonal sources of food and earnings, but the poorest families may lack productive trees, animals or boats. Mountain and coastal transport make care continuity uncertain; fishing and resin income have different calendars, so their losses are not assumed to coincide district-wide.",
+      "p": {"a": 2.52, "b": 9.48},
+      "gamma": {"a": 2.7, "b": 547.3},
+      "omega": {"a": 2.16, "b": 797.84}
+    },
+    {
+      "district": "Lughaye",
+      "reasoning": "Guban lowland herding and adjacent uplands leave small-herd households vulnerable to loss of milk and higher spending on water and food. Dispersed settlement makes follow-up uncertain; dry periods produce shared pressure across herders, while coastal flood and storm losses can compound it without being assumed to recur every year. ([fews.net](https://fews.net/east-africa/somalia/food-security-outlook/october-2018?utm_source=openai))",
+      "p": {"a": 2.52, "b": 9.48},
+      "gamma": {"a": 3.25, "b": 596.75},
+      "omega": {"a": 3.06, "b": 896.94}
+    },
+    {
+      "district": "Luuq",
+      "reasoning": "Juba pump irrigation and nearby crop–livestock livelihoods provide food and work, but poor farm workers have little protection if pumps or fields are unusable. The river town offers a possible point of care without verified coverage of rural settlements; flooding can cut farm earnings and interrupt water and crossings together. ([fews.net](https://fews.net/east-africa/somalia/food-security-outlook/june-2018?utm_source=openai))",
+      "p": {"a": 3.45, "b": 11.55},
+      "gamma": {"a": 3.84, "b": 636.16},
+      "omega": {"a": 3.42, "b": 946.58}
+    },
+    {
+      "district": "Marka",
+      "reasoning": "Coastal trade and productive Shabelle farms offer work, but land-poor laborers and displaced households are exposed when crops or market access fail. Displacement and rural road insecurity can interrupt care; recurring river damage can coincide with job loss and unsafe water, while town and coastal households are not assumed to face identical swings. ([data.unhcr.org](https://data.unhcr.org/en/documents/download/78221?utm_source=openai#page=1))",
+      "p": {"a": 3.6, "b": 11.4},
+      "gamma": {"a": 4.16, "b": 645.84},
+      "omega": {"a": 3.52, "b": 946.48}
+    },
+    {
+      "district": "Owdweyne",
+      "reasoning": "Togdheer agropastoral pockets and Hawd herding provide some crop and animal income, but rain failure can reduce both and force poor households onto markets. Long journeys can make repeated care costly; correlated swings in grain, milk and water costs support moderate omega even though the reach of coping arrangements is uncertain. ([fews.net](https://fews.net/east-africa/somalia/key-message-update/january-2018?utm_source=openai))",
+      "p": {"a": 3.08, "b": 10.92},
+      "gamma": {"a": 3.18, "b": 596.82},
+      "omega": {"a": 2.72, "b": 847.28}
+    },
+    {
+      "district": "Qandala",
+      "reasoning": "East Golis goat keeping and frankincense, with fishing where feasible, offer unequal access to cash and diverse food. Rugged routes and insecurity make routine referral continuity uncertain; water stress can co-occur with weak herd income, but the timing and reach of coastal or trade interruptions are less clear.",
+      "p": {"a": 2.4, "b": 9.6},
+      "gamma": {"a": 2.81, "b": 547.19},
+      "omega": {"a": 2.32, "b": 797.68}
+    },
+    {
+      "district": "Qansax Dheere",
+      "reasoning": "Bay's sorghum-producing and marginal farming areas both leave poor households exposed to short harvests and lost wages, with documented displaced hosting adding vulnerability. Road constraints can undermine repeat visits, and widespread crop losses can simultaneously cut stocks, employment and real purchasing power. ([s3.eu-west-1.amazonaws.com](https://s3.eu-west-1.amazonaws.com/sheltercluster.org/public/docs/iom_dtm_somalia_drought_analysis_01_2022.pdf#page=7))",
+      "p": {"a": 2.6, "b": 10.4},
+      "gamma": {"a": 4.1, "b": 645.9},
+      "omega": {"a": 3.33, "b": 896.67}
+    },
+    {
+      "district": "Qardho",
+      "reasoning": "The highway town gives some households alternatives to livestock income and a more plausible route to care, but scattered Northern Inland herders still face travel and water costs. Dry seasons can depress small-stock returns across the grazing area; town flash floods show another disruption pathway, not proof of a recurring district-wide flood shock. ([faoswalim.org](https://faoswalim.org/resources/site_files/Gu_2020_Rainfall_Perfomance.pdf?utm_source=openai#page=5))",
+      "p": {"a": 4.25, "b": 12.75},
+      "gamma": {"a": 3.12, "b": 646.88},
+      "omega": {"a": 2.66, "b": 947.34}
+    },
+    {
+      "district": "Qoryooley",
+      "reasoning": "Gravity-irrigated maize and surrounding crop–livestock livelihoods create employment but also expose land-poor households when farm wages and staple affordability deteriorate together. Road and river conditions undermine reliable referrals, while flood damage can jointly affect water quality, earnings and mobility. ([faoswalim.org](https://faoswalim.org/resources/site_files/SOM_WATER_SHABELLE_RIVER_BREAKAGES_SWALIM_02092020_A3_005.pdf?utm_source=openai#page=1))",
+      "p": {"a": 3.22, "b": 10.78},
+      "gamma": {"a": 4.1, "b": 645.9},
+      "omega": {"a": 3.8, "b": 996.2}
+    },
+    {
+      "district": "Rab Dhuure",
+      "reasoning": "Southern agropastoral and border grazing livelihoods leave poor households with few alternatives when cereal production and livestock returns both fall. Long or insecure road journeys support a lower but broad p; rain failure can reduce food stocks and earnings as water purchases increase, with the share protected by trade or aid unverified.",
+      "p": {"a": 2.28, "b": 9.72},
+      "gamma": {"a": 3.66, "b": 596.34},
+      "omega": {"a": 2.89, "b": 847.11}
+    },
+    {
+      "district": "Saakow",
+      "reasoning": "Pump-irrigated Juba farms and adjacent inland herding expose poor families through lost agricultural wages or weak livestock income, with little verified protection for remote settlements. Persistent regional access constraints support a low, broad p; flooding and interruptions to trade can amplify seasonal shortfalls, but their overlap and population reach are uncertain. ([data.unhcr.org](https://data.unhcr.org/es/documents/download/73568?utm_source=openai#page=32))",
+      "p": {"a": 2.09, "b": 8.91},
+      "gamma": {"a": 3.58, "b": 546.42},
+      "omega": {"a": 3.12, "b": 796.88}
+    },
+    {
+      "district": "Sablaale",
+      "reasoning": "Lower Shabelle farm and pastoral households depend on seasonal crops, wages or livestock sales, with few substitutes for poor households. Distance and road security can limit care continuity; heavy rainfall or river disruption may cut farm work and safe water together, but the exposed share beyond the farming corridor is unverified.",
+      "p": {"a": 2.34, "b": 9.66},
+      "gamma": {"a": 3.48, "b": 596.52},
+      "omega": {"a": 2.89, "b": 847.11}
+    },
+    {
+      "district": "Sheikh",
+      "reasoning": "West Golis herding and a town on the Berbera–Burco route give some families access to trade and referrals, while poor upland households can still struggle to buy food and water. Market access is not evidence of affordable treatment, and dry-season milk and water losses are more likely to synchronize among herders than among all town households.",
+      "p": {"a": 4.0, "b": 12.0},
+      "gamma": {"a": 2.73, "b": 647.27},
+      "omega": {"a": 2.19, "b": 947.81}
+    },
+    {
+      "district": "Taleex",
+      "reasoning": "Northern Inland sheep and goat herding makes small-herd households particularly sensitive to expensive water and low milk output. Long journeys make continuity of care uncertain; rainfall and pasture shortfalls can affect many herding households at once, but the reach of alternative wells, grazing and assistance is not established.",
+      "p": {"a": 2.52, "b": 9.48},
+      "gamma": {"a": 3.24, "b": 596.76},
+      "omega": {"a": 2.72, "b": 847.28}
+    },
+    {
+      "district": "Tayeeglow",
+      "reasoning": "Southern agropastoral and Bay–Bakool low-potential zones expose poor households to unreliable sorghum, seasonal labor and small-herd earnings. Transport and security barriers can interrupt referrals; rainfall shortfalls can cut household production and wages just as reliance on expensive purchased grain rises. ([ecoi.net](https://www.ecoi.net/en/file/local/2058612/REACH_SOM_Factsheet_Assessment-of-Hard-to-Reach-Areas_June_2021.pdf#page=1))",
+      "p": {"a": 2.28, "b": 9.72},
+      "gamma": {"a": 3.78, "b": 596.22},
+      "omega": {"a": 2.98, "b": 847.02}
+    },
+    {
+      "district": "Waajid",
+      "reasoning": "Low-potential Bay–Bakool farming and surrounding crop–livestock livelihoods leave poorer households dependent on grain purchases when crops and wages fail. Regional road constraints make referral and resupply less dependable; disrupted trade can amplify the joint loss of food stocks and earnings, without assuming that every village faces a blockade at the same time. ([somalia.un.org](https://somalia.un.org/en/140217-somalia-hunger-and-struggle-displaced-communities-besieged-xudur-town?utm_source=openai))",
+      "p": {"a": 2.47, "b": 10.53},
+      "gamma": {"a": 4.1, "b": 645.9},
+      "omega": {"a": 3.24, "b": 896.76}
+    },
+    {
+      "district": "Wanla Weyn",
+      "reasoning": "Rainfed sorghum, nearby Shabelle agriculture and corridor trade support different household incomes, but workers without land lose purchasing power when farm demand or road trade falls. The route toward Mogadishu helps some referrals, not all rural families; documented conflict displacement and seasonal crop shortfalls support a moderately high omega. ([data.unhcr.org](https://data.unhcr.org/en/documents/download/78221?utm_source=openai#page=1))",
+      "p": {"a": 3.38, "b": 10.62},
+      "gamma": {"a": 3.9, "b": 646.1},
+      "omega": {"a": 3.24, "b": 896.76}
+    },
+    {
+      "district": "Xarardheere",
+      "reasoning": "Cowpea farming and adjacent coastal pastoral and fishing livelihoods leave poorer families exposed when production is seasonal and purchased staples are costly. Insecure or long journeys make referrals uncertain; rainfall failure can hit crops and herds together, while fishing losses affect a narrower group and are not assumed to peak simultaneously.",
+      "p": {"a": 2.17, "b": 8.83},
+      "gamma": {"a": 3.19, "b": 546.81},
+      "omega": {"a": 2.72, "b": 797.28}
+    },
+    {
+      "district": "Xudun",
+      "reasoning": "Northern Inland goat and sheep herding leaves households with small flocks reliant on cash or credit when little milk is available. Dispersed settlement makes continuity of treatment uncertain; dry-season water bills can rise while milk and sale conditions worsen, with uncertain buffering from livestock mobility or kin support.",
+      "p": {"a": 2.52, "b": 9.48},
+      "gamma": {"a": 3.18, "b": 596.82},
+      "omega": {"a": 2.64, "b": 847.36}
+    },
+    {
+      "district": "Xudur",
+      "reasoning": "A prolonged blockade constrained rural trade and humanitarian road access, so a town service point cannot be assumed to provide dependable treatment to displaced families or the surrounding agropastoral population. Repeated disruptions of resupply can compound failed crops, lost wages and high staple costs, supporting a high gamma and omega while leaving the net exit rate uncertain. ([somalia.un.org](https://somalia.un.org/en/140217-somalia-hunger-and-struggle-displaced-communities-besieged-xudur-town?utm_source=openai))",
+      "p": {"a": 2.47, "b": 10.53},
+      "gamma": {"a": 5.2, "b": 644.8},
+      "omega": {"a": 3.87, "b": 896.13}
+    },
+    {
+      "district": "Zeylac",
+      "reasoning": "Cross-border trade can support some coastal households, but Guban herders and families with weak cash income still face costly water and limited food choices. Border proximity does not ensure regular referrals; drought can lower milk and animal earnings over a broad area, while occasional coastal storms and trade disruptions add risk without being treated as a regular joint shock. ([crisisresponse.iom.int](https://crisisresponse.iom.int/response/somalia-crisis-response-plan-2020?utm_source=openai))",
+      "p": {"a": 2.76, "b": 9.24},
+      "gamma": {"a": 3.18, "b": 596.82},
+      "omega": {"a": 2.89, "b": 847.11}
+    }
+  ]
+}

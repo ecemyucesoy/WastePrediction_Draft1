@@ -1,0 +1,398 @@
+{
+  "filename": "priors_llm.json",
+  "metadata": {
+    "period": "2017–2021",
+    "district_count": 74,
+    "interpretation": "These are fixed, district-level elicited priors, not estimates fitted to outcomes. Livelihood and access evidence informs the direction of each adjustment; it does not identify its numerical size. The reasons describe district mixtures, not conditions assumed to hold for every household.",
+    "reference_priors": {
+      "p": {"a": 6.0, "b": 19.0},
+      "gamma": {"a": 4.0, "b": 496.0},
+      "omega": {"a": 4.0, "b": 996.0}
+    },
+    "calibration": "The reference means are 0.24 for monthly exit probability, 0.008 for monthly incidence, and 0.004 for the total monthly arrival standard deviation, both on the under-5 population fraction scale. These are provisional modeling assumptions, not empirical national rates. District adjustments are modest; weaker local evidence generally reduces concentration rather than moving the mean away from the reference. Beta concentrations do not represent observed children, months, or facilities. Test sensitivity to the common means and concentrations as well as to the district adjustments.",
+    "model_notes": "Facility presence supports a possible recovery pathway, not a coverage or recovery-rate estimate. No upward exit adjustment was made on the basis of general mortality or infection exposure. If P_t counts all resident cases, loss of programme contact alone is not a population-state exit. The independent Betas match the specified model; if monthly arrivals are later modeled as a bounded fraction, impose the corresponding joint mean–variance constraint.",
+    "evidence_limits": "The requested FSNAU tools URL was inaccessible; the FSNAU baseline archive, joint livelihood profiles, and FEWS NET map were used instead. FSNAU nutrition survey products were intentionally excluded. Only separable crop, climate, market, displacement, facility, and access information was used from mixed documents. A comparable 2017–2021 district-level CMAM coverage series was not verified; pre-period facility readiness, verified programme presence, and town-versus-rural travel and referral constraints were used instead. Access evidence is regional or corridor-level in several districts and does not establish the absence of local providers. Displacement flows and settlement presence were treated separately; missing local evidence was not treated as zero displacement.",
+    "sources": {
+      "L": "FSNAU baseline archive, June 2016 joint FSNAU–FEWS NET livelihood profiles and district tables, and FEWS NET livelihood zone map. ([fsnau.org](https://fsnau.org/products/baseline-reports/archives?utm_source=openai))",
+      "S": "FSNAU post-seasonal and food-security sources: selected rainfall, crop, livestock, market, and transport evidence spanning 2017–2021; includes the district crop database. ([fsnau.org](https://fsnau.org/in-focus/somalia-food-security-outlook-october-2017-may-2018?utm_source=openai))",
+      "H": "Somali health authorities and WHO, 2016 Service Availability and Readiness Assessment: infrastructure, amenities, readiness, and urban–rural differences. ([moh.gov.so](https://moh.gov.so/so/wp-content/uploads/2024/08/Somalia-SARA-Report-2016.pdf?utm_source=openai#page=25))",
+      "A": "OCHA road-access evidence for 2018 and operational access evidence for 2021, including the published Q3 account and the Xudur access and service account. ([somalia.un.org](https://somalia.un.org/sites/default/files/2020-02/20190118_humanitarian_response_plan%202019.pdf?utm_source=openai#page=20))",
+      "D": "UNHCR PRMN movement records and IOM DTM displacement settlement evidence, including the February 2020–January 2022 baseline round and the 2017 Bari profile. ([data.unhcr.org](https://data.unhcr.org/en/dataviz/1?geo=0&sv=0&utm_source=openai))",
+      "F": "UN Somalia, OCHA, and FAO SWALIM flood accounts: river breaches, crop and infrastructure damage, and displacement. ([somalia.un.org](https://somalia.un.org/en/46122-somalia-flash-flooding-update-5-16-may-2020?utm_source=openai))",
+      "C": "ICRC hospital and clinic programme presence; Trócaire's 2021 Gedo facility map; UNICEF northern outreach and service infrastructure. ([blogs.icrc.org](https://blogs.icrc.org/somalia/2019/09/13/health-activities-in-somalia-2/?utm_source=openai))",
+      "M": "IOM–UNEP displacement study using 2016–2020 PRMN origin–destination data, and UNHCR accounts of repeat displacement and livelihood access in Bossaso. ([alnap.cdn.ngo](https://alnap.cdn.ngo/media/documents/Identifying2BClimate2BAdaptive2BSolutions2Bto2BDisplacement2Bin2BSomalia2B-2BIOM-U_Rj7.pdf?utm_source=openai#page=96))"
+    }
+  },
+  "districts": [
+    {
+      "district": "Adan Yabaal",
+      "reasoning": "Cowpeas and livestock offer food and cash, but households with little land or stock depend on purchased staples and costly travel for referral, supporting higher incidence and slower exit. Poor Gu or Deyr rains can hit crop work and herd income together, and insecure roads limit access to substitute markets. [L, S, H, A]",
+      "p": {"a": 4.2, "b": 15.8}, "gamma": {"a": 3.84, "b": 396.16}, "omega": {"a": 3.84, "b": 796.16}
+    },
+    {
+      "district": "Afgooye",
+      "reasoning": "Irrigated maize and horticulture, farm wages, and proximity to Mogadishu offer alternatives for food and referral, although displaced and land-poor households cannot count on own harvests. Shabelle flooding and corridor insecurity can interrupt wages, transport, and access to safe water together, raising arrival variability despite the nearby city. [L, S, H, A, D, F]",
+      "p": {"a": 6.5, "b": 18.5}, "gamma": {"a": 4.7, "b": 495.3}, "omega": {"a": 5.8, "b": 994.2}
+    },
+    {
+      "district": "Afmadow",
+      "reasoning": "Livestock sales and milk support rural households, with cultivation in some areas, but small herds and poor road access limit both staple purchases and referral. Dry seasons reduce milk and livestock purchasing power together; cropping provides a fallback only for households that can use it. [L, S, H, A]",
+      "p": {"a": 4.4, "b": 15.6}, "gamma": {"a": 4.8, "b": 495.2}, "omega": {"a": 4.8, "b": 995.2}
+    },
+    {
+      "district": "Baardheere",
+      "reasoning": "Juba pump irrigation provides crops and wages alongside pastoral livelihoods, and a longstanding Red Crescent clinic provides a local care option, though neither serves all households equally. River floods can disrupt fields and roads together, while low flows and pumping costs limit off-season recovery for poorer farmers and laborers. [L, S, C, F]",
+      "p": {"a": 6.0, "b": 19.0}, "gamma": {"a": 4.55, "b": 495.45}, "omega": {"a": 5.5, "b": 994.5}
+    },
+    {
+      "district": "Badhaadhe",
+      "reasoning": "Cattle and goats, rainfed maize, and some coastal livelihoods provide different food and income options, but weak links between settlements make alternatives and referral costly. Failed rains can cut both milk and farm income; coastal earnings may partly offset the swing locally, so the district-wide adjustment is modest. [L, S, H, A]",
+      "p": {"a": 3.6, "b": 14.4}, "gamma": {"a": 3.675, "b": 371.325}, "omega": {"a": 3.6, "b": 746.4}
+    },
+    {
+      "district": "Baki",
+      "reasoning": "West Golis herds and some northwestern crop production provide milk, grain, and sale income; local primary care is documented, but distance remains a barrier for dispersed families. Dry spells can affect water costs and milk together, while crop production and trade with nearby towns give some households a fallback. [L, S, H, C]",
+      "p": {"a": 4.7, "b": 15.3}, "gamma": {"a": 3.04, "b": 396.96}, "omega": {"a": 3.04, "b": 796.96}
+    },
+    {
+      "district": "Balcad",
+      "reasoning": "Shabelle irrigation, cowpeas, and livestock provide several food sources, and the Mogadishu corridor offers referral and market options when transport is usable. Land-poor households buying food with farm wages are particularly exposed when floods reduce work and block roads at the same time. [L, S, H, A, F]",
+      "p": {"a": 6.0, "b": 19.0}, "gamma": {"a": 4.5, "b": 495.5}, "omega": {"a": 5.5, "b": 994.5}
+    },
+    {
+      "district": "Banadir",
+      "reasoning": "Mogadishu has multiple hospitals, suppliers, and income sources, supporting faster exit, but displaced families relying on informal wages and purchased water cannot use those options equally. Inflows, evictions, and interruptions to casual work can affect many households at once; multiple supply channels cushion district-wide swings without eliminating purchasing-power shocks. [H, C, D, A]",
+      "p": {"a": 7.8, "b": 18.2}, "gamma": {"a": 4.6, "b": 495.4}, "omega": {"a": 4.7, "b": 995.3}
+    },
+    {
+      "district": "Bandarbeyla",
+      "reasoning": "Fishing and small-stock sales can substitute for each other for some households, but imported staples and long journeys for referral keep food and care options constrained. Rough seas restrict fishing in some months and dry spells reduce pastoral income in others; the different timing limits the expected district-wide swing. [L, S, H]",
+      "p": {"a": 3.87, "b": 14.13}, "gamma": {"a": 3.225, "b": 371.775}, "omega": {"a": 3.15, "b": 746.85}
+    },
+    {
+      "district": "Baraawe",
+      "reasoning": "Coastal trade, rainfed maize and cattle, and irrigated pockets give the district several food sources, but farm workers and outlying villages have less reliable cash and referral transport. Seasonal rain failures or insecurity can depress earnings and interrupt deliveries, while trade can replace some lost supply but not lost wages. [L, S, H, A]",
+      "p": {"a": 4.6, "b": 15.4}, "gamma": {"a": 3.52, "b": 396.48}, "omega": {"a": 3.76, "b": 796.24}
+    },
+    {
+      "district": "Baydhaba",
+      "reasoning": "The regional hospital and treatment services offer recovery pathways, and sorghum and livestock production support the market; displaced families on the town's edge often lack land and rely on casual earnings or assistance. Rain failures across the hinterland can reduce food production and farm jobs while bringing new arrivals into settlements, although town services provide some buffer. [L, S, C, D, M]",
+      "p": {"a": 7.02, "b": 18.98}, "gamma": {"a": 5.3, "b": 494.7}, "omega": {"a": 5.4, "b": 994.6}
+    },
+    {
+      "district": "Belet Weyne",
+      "reasoning": "Town care and markets, river farming, and inland livestock provide ordinary-month alternatives, but landless and displaced families depend heavily on wages and purchased food. Shabelle floods repeatedly interrupt roads, field work, and water services across town and river villages at once, supporting a higher arrival standard deviation. [L, S, H, D, F]",
+      "p": {"a": 6.5, "b": 18.5}, "gamma": {"a": 4.8, "b": 495.2}, "omega": {"a": 6.2, "b": 993.8}
+    },
+    {
+      "district": "Belet Xaawo",
+      "reasoning": "Cross-border trade and livestock sales support staple purchases, and Gedo programme facilities offer care, but movement restrictions can make both options costly for displaced and outlying households. When border trade is disrupted, informal work and deliveries can fall together; local herd income buffers only families with saleable stock. [L, S, C, A, D]",
+      "p": {"a": 5.28, "b": 16.72}, "gamma": {"a": 4.6, "b": 495.4}, "omega": {"a": 5.0, "b": 995.0}
+    },
+    {
+      "district": "Berbera",
+      "reasoning": "Port supplies, trade earnings, and regional health infrastructure provide more food and referral options than are available in the Guban hinterland alone. Heat and dry-season water costs still hit pastoral and low-income households, but port supplies and non-herd earnings moderate the district-wide swing. [L, S, H, C, D]",
+      "p": {"a": 7.25, "b": 17.75}, "gamma": {"a": 3.5, "b": 496.5}, "omega": {"a": 3.3, "b": 996.7}
+    },
+    {
+      "district": "Borama",
+      "reasoning": "The regional town offers care and market work, while northwestern farms and herds provide grain and milk; these options are less accessible to distant households. Weak Gu–Karan production reduces crop stocks and labor income, but town earnings, livestock, and traded grain limit how widely that loss translates into dietary shortfalls. [L, S, H]",
+      "p": {"a": 7.0, "b": 18.0}, "gamma": {"a": 3.3, "b": 496.7}, "omega": {"a": 3.2, "b": 996.8}
+    },
+    {
+      "district": "Bossaso",
+      "reasoning": "Port trade and urban care offer substitutes for local production, but displaced households with irregular wages and poor settlement conditions may not be able to buy food, water, or transport reliably. Storms and flooding can repeatedly displace exposed settlements; port stocks and other earnings reduce the extent of simultaneous disruption across the whole district. [L, H, D, M]",
+      "p": {"a": 7.0, "b": 18.0}, "gamma": {"a": 4.2, "b": 495.8}, "omega": {"a": 4.1, "b": 995.9}
+    },
+    {
+      "district": "Bu'aale",
+      "reasoning": "Juba irrigation and livestock support food access, but land-poor households depend on farm work and face persistent road constraints when seeking referral or buying staples. Floods can remove both work and road access, raising variability independently of the steady access constraints; the continuity of local care is uncertain. [L, S, H, A]",
+      "p": {"a": 3.42, "b": 14.58}, "gamma": {"a": 3.975, "b": 371.025}, "omega": {"a": 3.9, "b": 746.1}
+    },
+    {
+      "district": "Bulo Burto",
+      "reasoning": "River crops and inland herds offer distinct food and cash sources, but households without land or stock must buy food and face difficult travel for referral. High Shabelle flows can cut farm work and road access together, while inland livestock buffers only part of the district. [L, H, A, S, F]",
+      "p": {"a": 4.2, "b": 15.8}, "gamma": {"a": 4.95, "b": 495.05}, "omega": {"a": 5.25, "b": 994.75}
+    },
+    {
+      "district": "Burco",
+      "reasoning": "The livestock market and regional care infrastructure support recovery options, while households in displaced settlements or without stock depend more on purchased food and casual work. Dry seasons reduce milk and herd earnings in the Hawd and can bring new arrivals, but town trade and some agropastoral production moderate the shared swing. [L, S, H, C, D]",
+      "p": {"a": 6.75, "b": 18.25}, "gamma": {"a": 4.25, "b": 495.75}, "omega": {"a": 4.15, "b": 995.85}
+    },
+    {
+      "district": "Burtinle",
+      "reasoning": "The Hawd livestock market provides a way to turn animals into grain, but families with small herds and mobile families have fewer options for food purchases and routine referral. Herd movement and trade can cushion dry months for some households; higher water costs and lower milk supply still tend to coincide. [L, S, H]",
+      "p": {"a": 4.6, "b": 15.4}, "gamma": {"a": 3.32, "b": 396.68}, "omega": {"a": 3.44, "b": 796.56}
+    },
+    {
+      "district": "Buuhoodle",
+      "reasoning": "Hawd livestock and cross-border trade offer milk, cash, and staple supplies, but dispersed families and those with diminished herds face a thinner set of options for purchases and referral. Dry-season water and milk losses can coincide with movement disruptions; cross-border networks buffer households able to use them. [L, S, H, A, D]",
+      "p": {"a": 4.18, "b": 14.82}, "gamma": {"a": 3.6, "b": 396.4}, "omega": {"a": 3.76, "b": 796.24}
+    },
+    {
+      "district": "Buur Hakaba",
+      "reasoning": "Sorghum and livestock offer food and income, but land-poor households depend on seasonal wages and must travel for higher-level care. Poor rains reduce the crop and demand for labor together; livestock sales are a limited fallback when many households need cash at once. [L, S, H, A, M]",
+      "p": {"a": 4.6, "b": 15.4}, "gamma": {"a": 4.6, "b": 495.4}, "omega": {"a": 4.95, "b": 995.05}
+    },
+    {
+      "district": "Cabudwaaq",
+      "reasoning": "Hawd herds and an active livestock market provide milk and cash, but low-asset families rely on purchased staples and mobile households cannot always reach town care. Dry-season herd movement can protect livestock while reducing milk available to children who remain near town; water costs can rise at the same time. [L, S, H]",
+      "p": {"a": 4.6, "b": 15.4}, "gamma": {"a": 3.48, "b": 396.52}, "omega": {"a": 3.6, "b": 796.4}
+    },
+    {
+      "district": "Cadaado",
+      "reasoning": "The town market gives Hawd households access to purchased staples and a place to sell animals, but small herds and travel from settlements limit food and care options. In dry months water costs rise as household milk and herd income fall, with town earnings cushioning families able to find work. [L, S, H]",
+      "p": {"a": 4.8, "b": 15.2}, "gamma": {"a": 3.4, "b": 396.6}, "omega": {"a": 3.48, "b": 796.52}
+    },
+    {
+      "district": "Cadale",
+      "reasoning": "Cowpeas, small stock, and coastal fishing provide different sources of food or cash, but dispersed settlements and insecure links make staples and referral harder to obtain when those sources fail. Seasonal crop and pasture losses can coincide; fishing partly offsets them where households have coastal access and can fish safely. [L, S, H, A]",
+      "p": {"a": 3.96, "b": 14.04}, "gamma": {"a": 3.45, "b": 371.55}, "omega": {"a": 3.375, "b": 746.625}
+    },
+    {
+      "district": "Caluula",
+      "reasoning": "East Golis frankincense, goats, and fishing offer several ways to earn, but remote settlements depend on traded staples and face long referrals. Fishing conditions and resin earnings vary by season, and drought constrains goat milk, but these losses do not necessarily affect the same households in the same months. [L, S, H]",
+      "p": {"a": 3.78, "b": 14.22}, "gamma": {"a": 3.3, "b": 371.7}, "omega": {"a": 3.15, "b": 746.85}
+    },
+    {
+      "district": "Caynabo",
+      "reasoning": "Plateau livestock and roadside markets support milk and staple purchases, but families with few animals or costly water purchases have little margin; mobile outreach provides a care option without ensuring continuous referral. Regional drought can reduce milk and raise water costs together, partly buffered by herd movement and trade. [L, S, H, C]",
+      "p": {"a": 4.6, "b": 15.4}, "gamma": {"a": 3.36, "b": 396.64}, "omega": {"a": 3.6, "b": 796.4}
+    },
+    {
+      "district": "Ceel Afweyn",
+      "reasoning": "Plateau herds and East Golis activities support food purchases, but long travel and uneven access to water leave poorer mobile families with limited care and diet substitutes. Dry-season milk losses and rising water costs can coincide; different grazing areas and income sources keep the district-wide adjustment moderate. [L, S, H]",
+      "p": {"a": 4.18, "b": 14.82}, "gamma": {"a": 3.4, "b": 396.6}, "omega": {"a": 3.44, "b": 796.56}
+    },
+    {
+      "district": "Ceel Barde",
+      "reasoning": "Pastoral families use livestock sales and local markets for grain, but dispersed settlements, costly water, and poor roads make staple purchases and referral difficult for low-asset households. Dry-season pasture and water losses can spread widely, although herd mobility offers some protection and the size of the shared swing is uncertain. [L, S, H, A]",
+      "p": {"a": 3.78, "b": 14.22}, "gamma": {"a": 3.45, "b": 371.55}, "omega": {"a": 3.3, "b": 746.7}
+    },
+    {
+      "district": "Ceel Buur",
+      "reasoning": "Addun herds and cowpeas provide milk and food when conditions permit, but households with few animals or limited crop stocks depend on trade along roads where referral is also difficult. Failed rains can cut pastoral and farming income together, and insecurity limits the usefulness of migration and alternative markets. [L, S, H, A]",
+      "p": {"a": 3.42, "b": 14.58}, "gamma": {"a": 3.9, "b": 371.1}, "omega": {"a": 3.975, "b": 746.025}
+    },
+    {
+      "district": "Ceel Dheere",
+      "reasoning": "Cowpea production, herds, and a coastal livelihood strip give different households food and income options, but insecure travel limits what poor inland families can substitute and where they can seek referral. Failed rains can reduce field work and milk together; coastal earnings buffer only settlements able to reach the shore. [L, S, H, A]",
+      "p": {"a": 3.6, "b": 14.4}, "gamma": {"a": 3.75, "b": 371.25}, "omega": {"a": 3.75, "b": 746.25}
+    },
+    {
+      "district": "Ceel Waaq",
+      "reasoning": "Livestock and cross-border purchases are important in this dry district, and documented Gedo facilities offer a care pathway, though distance and transport costs limit rural use. Drought can reduce milk and sale income as water costs rise; border trade can replace supplies where routes remain usable but cannot replace those earnings. [L, S, H, C, A]",
+      "p": {"a": 4.4, "b": 15.6}, "gamma": {"a": 3.6, "b": 396.4}, "omega": {"a": 3.68, "b": 796.32}
+    },
+    {
+      "district": "Ceerigaabo",
+      "reasoning": "A regional service center and market provide care and staple options, while plateau and East Golis households use herds and, locally, resin income; outlying families still face substantial travel. Herd, resin, and town earnings do not all move together, although prolonged dry weather can raise water costs across the district. [L, S, H, C]",
+      "p": {"a": 5.5, "b": 16.5}, "gamma": {"a": 3.16, "b": 396.84}, "omega": {"a": 3.12, "b": 796.88}
+    },
+    {
+      "district": "Dhuusamarreeb",
+      "reasoning": "Town services and trade offer referral and staple purchases, but mobile pastoral households and newly displaced families may still lack transport, cash, or affordable water. Dry-season water price spikes and episodic road disruption can affect many buyers, with town earnings and traders providing a partial buffer. [L, S, H, A, D]",
+      "p": {"a": 5.5, "b": 16.5}, "gamma": {"a": 4.35, "b": 495.65}, "omega": {"a": 4.7, "b": 995.3}
+    },
+    {
+      "district": "Diinsoor",
+      "reasoning": "Sorghum and livestock offer own food and sales, but households with few assets or insecure road access rely on a narrow set of buyers, employers, and referral options. Failed rains can cut crop production and hired work together, and documented departures toward Baydhaba show that some families seek alternatives outside the district. [L, S, H, A, M]",
+      "p": {"a": 3.8, "b": 16.2}, "gamma": {"a": 4.08, "b": 395.92}, "omega": {"a": 4.16, "b": 795.84}
+    },
+    {
+      "district": "Doolow",
+      "reasoning": "Border trade, river farming, and documented programme facilities give Doolow food and care options, but families in long-established displacement sites often have little land or secure income. River flooding and repeated arrivals can strain water and casual work at the same time; trade and programme support moderate the swing for households they reach. [L, S, C, D, F]",
+      "p": {"a": 6.75, "b": 18.25}, "gamma": {"a": 4.95, "b": 495.05}, "omega": {"a": 5.25, "b": 994.75}
+    },
+    {
+      "district": "Eyl",
+      "reasoning": "Coastal fishing and inland herds provide separate income streams, but purchased staples and referral involve long journeys for many settlements. Rough seas restrict fishing and dry spells reduce inland milk; because each shock reaches a different share of households, their effects need not add up to a large district-wide swing. [L, S, H]",
+      "p": {"a": 3.96, "b": 14.04}, "gamma": {"a": 3.15, "b": 371.85}, "omega": {"a": 3.075, "b": 746.925}
+    },
+    {
+      "district": "Gaalkacyo",
+      "reasoning": "A major market and urban care offer referral and food options, but displaced families with insecure earnings and pastoral households outside town cannot use them as consistently. Drought-related arrivals and episodic conflict can disrupt work and travel together, while multiple trading and income channels provide some buffer. [L, S, H, D]",
+      "p": {"a": 6.75, "b": 18.25}, "gamma": {"a": 4.6, "b": 495.4}, "omega": {"a": 4.75, "b": 995.25}
+    },
+    {
+      "district": "Galdogob",
+      "reasoning": "Hawd livestock sales and trade with Ethiopia help households buy staples, but families with few animals and those on the move have less reliable earnings and referral transport. Dry-season water and milk changes affect herders together, while trade and herd movement provide partial substitutes. [L, S, H]",
+      "p": {"a": 4.6, "b": 15.4}, "gamma": {"a": 3.2, "b": 396.8}, "omega": {"a": 3.36, "b": 796.64}
+    },
+    {
+      "district": "Garbahaarey",
+      "reasoning": "Town markets and documented Gedo health facilities provide options for inland pastoral households, but long journeys and transport costs limit routine use and leave low-herd families reliant on purchased food. Drought can lower milk and animal sale value while raising water costs; the town buffers some but not all of that change. [L, S, H, C]",
+      "p": {"a": 5.28, "b": 16.72}, "gamma": {"a": 3.52, "b": 396.48}, "omega": {"a": 3.6, "b": 796.4}
+    },
+    {
+      "district": "Garoowe",
+      "reasoning": "Administrative and trading work, urban care, and access to several sources of staples support faster recovery and purchasing power, but displaced settlements and rural herders have fewer options. Town earnings and trading routes buffer most seasonal supply shocks, although drought can still raise water costs and bring arrivals. [L, S, H, D]",
+      "p": {"a": 7.25, "b": 17.75}, "gamma": {"a": 3.75, "b": 496.25}, "omega": {"a": 3.45, "b": 996.55}
+    },
+    {
+      "district": "Gebiley",
+      "reasoning": "Northwestern grain and livestock production, access to trade, and referral toward Hargeysa give households alternatives to a failed local food source or limited town care. Poor Gu–Karan rains can reduce grain and farm work simultaneously, but nearby markets and animal income cushion households that retain purchasing power. [L, S, H]",
+      "p": {"a": 6.5, "b": 18.5}, "gamma": {"a": 3.2, "b": 496.8}, "omega": {"a": 3.3, "b": 996.7}
+    },
+    {
+      "district": "Hargeysa",
+      "reasoning": "Urban hospitals, trade, and varied earnings offer recovery and food options, while displaced households and rural families face greater costs and depend more on purchased food and water. Multiple supply routes and income sources dampen district-wide seasonality, although dry periods can still strain water access and peripheral settlements. [L, S, H, C, D]",
+      "p": {"a": 8.06, "b": 17.94}, "gamma": {"a": 3.7, "b": 496.3}, "omega": {"a": 3.2, "b": 996.8}
+    },
+    {
+      "district": "Hobyo",
+      "reasoning": "Fishing, herds, and cowpeas give different settlements sources of food and cash, but poor inland connections raise the cost of grain and referral. Rough seas and rainfall shocks reach different households, although inland drought or flash flooding can hit local earnings and access at the same time. [L, S, H, F]",
+      "p": {"a": 3.96, "b": 14.04}, "gamma": {"a": 3.3, "b": 371.7}, "omega": {"a": 3.45, "b": 746.55}
+    },
+    {
+      "district": "Iskushuban",
+      "reasoning": "East Golis resin and goats, plateau herds, and some fishing support staple purchases; distance from referral services weighs most on families with limited cash and on those in dispersed sites. Dry-season milk and water shocks are partly offset where resin or fishing income is available, rather than moving all household earnings together. [L, S, H, D]",
+      "p": {"a": 3.96, "b": 14.04}, "gamma": {"a": 3.225, "b": 371.775}, "omega": {"a": 3.075, "b": 746.925}
+    },
+    {
+      "district": "Jalalaqsi",
+      "reasoning": "The river corridor offers crops and wages and the inland zone offers livestock, but households without either asset depend on purchased food and costly onward referral. High river flows can disrupt employment and transport together; the pastoral hinterland makes that swing less uniform across the district. [L, S, H, A]",
+      "p": {"a": 4.2, "b": 15.8}, "gamma": {"a": 3.84, "b": 396.16}, "omega": {"a": 4.0, "b": 796.0}
+    },
+    {
+      "district": "Jamaame",
+      "reasoning": "Juba irrigation and rainfed maize and livestock support food and work, but land-poor households depend on farm wages and insecure links to larger markets and referral centers. Flooding can cut roads, crops, and work together, leaving little immediate substitute for affected wage earners even where food reaches nearby towns. [L, S, H, A]",
+      "p": {"a": 3.6, "b": 14.4}, "gamma": {"a": 3.9, "b": 371.1}, "omega": {"a": 4.125, "b": 745.875}
+    },
+    {
+      "district": "Jariiban",
+      "reasoning": "Addun and Hawd livestock and fishing in coastal settlements support food purchases, but mobile families with small herds face costly water and long journeys for care. Dry-season milk and water costs can change together inland; fishing offers an offset only in communities able to use the coast. [L, S, H]",
+      "p": {"a": 3.87, "b": 14.13}, "gamma": {"a": 3.3, "b": 371.7}, "omega": {"a": 3.3, "b": 746.7}
+    },
+    {
+      "district": "Jilib",
+      "reasoning": "Juba irrigation and rainfed maize and livestock provide substantial local food options, but landless workers remain dependent on earnings and on insecure routes for marketed staples and referral. Floods or interruptions to travel can affect farms, wages, and transport at once, with cattle a fallback mainly for households that own them. [L, S, H, A]",
+      "p": {"a": 3.42, "b": 14.58}, "gamma": {"a": 3.975, "b": 371.025}, "omega": {"a": 4.05, "b": 745.95}
+    },
+    {
+      "district": "Jowhar",
+      "reasoning": "Irrigated food and cash crops, farm work, and town care support recovery and food access, but displaced and landless families have less access to those benefits. Repeated river breaches have damaged fields, canals, and water infrastructure together, making wet-season shocks broad even when outside food can still be purchased. [L, S, H, D, F]",
+      "p": {"a": 6.25, "b": 18.75}, "gamma": {"a": 4.5, "b": 495.5}, "omega": {"a": 6.0, "b": 994.0}
+    },
+    {
+      "district": "Kismaayo",
+      "reasoning": "Port trade and established hospital and stabilization services provide multiple routes to food and care, although displaced and returning households with insecure earnings may not reach them reliably. Inflows and interruptions to jobs or transport can affect poorer households together, but port supplies and varied urban earnings dampen the district-wide swing. [L, C, D, M, S]",
+      "p": {"a": 7.54, "b": 18.46}, "gamma": {"a": 4.55, "b": 495.45}, "omega": {"a": 4.55, "b": 995.45}
+    },
+    {
+      "district": "Kurtunwaarey",
+      "reasoning": "Irrigated maize, rainfed farming, and livestock give food and income options, but poor laboring households depend on wages and face costly referral on insecure roads. Flooding or poor rains can cut crop work while local grain becomes more expensive; herd income cushions only families with animals to sell. [L, S, H, A]",
+      "p": {"a": 4.2, "b": 15.8}, "gamma": {"a": 3.72, "b": 396.28}, "omega": {"a": 3.96, "b": 796.04}
+    },
+    {
+      "district": "Laas Caanood",
+      "reasoning": "A regional market and town services support livestock sales, staple purchases, and referral, but plateau and Hawd households with few assets can face long travel and high water costs. Dry-season milk and water shocks can move together; the market and varied grazing areas provide some buffer during the modeled period. [L, S, H]",
+      "p": {"a": 5.5, "b": 16.5}, "gamma": {"a": 3.4, "b": 396.6}, "omega": {"a": 3.44, "b": 796.56}
+    },
+    {
+      "district": "Laasqoray",
+      "reasoning": "Fishing on the coast and resin and goats inland provide cash to buy staples, but remoteness limits referrals and the ability to switch rapidly between supplies. Marine conditions and dry-season pasture losses need not peak together, so the prior allows heterogeneous local swings without assuming equally large district-wide variation. [L, S, H]",
+      "p": {"a": 3.78, "b": 14.22}, "gamma": {"a": 3.225, "b": 371.775}, "omega": {"a": 3.075, "b": 746.925}
+    },
+    {
+      "district": "Lughaye",
+      "reasoning": "Guban livestock provides milk and sale income, but aridity, costly water, reliance on traded staples, and dispersed settlements limit both diets and access to care. Dry-season grazing and water losses can reinforce one another, while trade and herd mobility offer relief only to households that can afford or reach them. [L, S, H]",
+      "p": {"a": 3.78, "b": 14.22}, "gamma": {"a": 3.45, "b": 371.55}, "omega": {"a": 3.525, "b": 746.475}
+    },
+    {
+      "district": "Luuq",
+      "reasoning": "Juba pump irrigation, livestock, and documented care facilities give Luuq alternatives that many isolated pastoral settlements lack, but access is uneven for laboring, displaced, and outlying households. High or low river flows can affect irrigation, wages, and road access together, with livestock and market purchases providing some protection. [L, S, C, D, F]",
+      "p": {"a": 6.5, "b": 18.5}, "gamma": {"a": 4.4, "b": 495.6}, "omega": {"a": 4.9, "b": 995.1}
+    },
+    {
+      "district": "Marka",
+      "reasoning": "Irrigated crops, coastal trade, and town services offer food, income, and care options, but farm laborers and displaced households are less able to absorb costly transport or lost wages. Lower Shabelle flooding and insecurity can interrupt rural work and road supply together, with coastal trade buffering supplies more than household incomes. [L, S, H, A, D]",
+      "p": {"a": 6.0, "b": 19.0}, "gamma": {"a": 4.45, "b": 495.55}, "omega": {"a": 5.0, "b": 995.0}
+    },
+    {
+      "district": "Owdweyne",
+      "reasoning": "Togdheer crop pockets and Hawd livestock provide grain, milk, and sales, but low-asset households still need purchased staples and distant referral. Weak rains can reduce cereals and milk in the same season; livestock movement and Burco trade buffer households that can use them. [L, S, H]",
+      "p": {"a": 4.6, "b": 15.4}, "gamma": {"a": 3.32, "b": 396.68}, "omega": {"a": 3.52, "b": 796.48}
+    },
+    {
+      "district": "Qandala",
+      "reasoning": "Fishing, goats, and resin provide cash alternatives, but dispersed settlements and displacement sites are not equally connected to Bossaso supplies or referrals. Poor seas, dry pasture, and insecure travel can interrupt earnings or access, although the shocks are not necessarily simultaneous throughout the district. [L, S, H, A, D]",
+      "p": {"a": 3.78, "b": 14.22}, "gamma": {"a": 3.375, "b": 371.625}, "omega": {"a": 3.375, "b": 746.625}
+    },
+    {
+      "district": "Qansax Dheere",
+      "reasoning": "Rainfed sorghum and stock sustain households with assets, but those dependent on wages and grain purchases face limited substitutes and difficult onward referral. Poor rains can suppress own production and wage income across the same communities, with departures to Baydhaba documenting the limits of local coping for some families. [L, S, H, A, M]",
+      "p": {"a": 3.8, "b": 16.2}, "gamma": {"a": 4.08, "b": 395.92}, "omega": {"a": 4.08, "b": 795.92}
+    },
+    {
+      "district": "Qardho",
+      "reasoning": "A livestock market on the inland trade route and town facilities improve staple and care options, but small-herd families and households in displacement sites depend more on cash and purchased water. Drought and occasional flash flooding can affect different parts of the district, with through-trade and town earnings buffering many households. [L, S, H, D]",
+      "p": {"a": 5.72, "b": 16.28}, "gamma": {"a": 4.05, "b": 495.95}, "omega": {"a": 4.0, "b": 996.0}
+    },
+    {
+      "district": "Qoryooley",
+      "reasoning": "Gravity irrigation provides maize and paid work, and herds provide a wider fallback, but workers without land or animals depend on wages and face insecure referral routes. Flooding or insecure transport can cut both farm earnings and household access to staples, raising variability even in a productive farming district. [L, S, H, A]",
+      "p": {"a": 4.6, "b": 15.4}, "gamma": {"a": 4.7, "b": 495.3}, "omega": {"a": 5.4, "b": 994.6}
+    },
+    {
+      "district": "Rab Dhuure",
+      "reasoning": "Low-potential Bakool farming and herding offer sorghum, milk, and animal sales, but poorer families cannot count on surplus grain, strong markets, or easy referral. Rain failures reduce crop stocks and grazing together, while limited trading alternatives can amplify the lean-season loss of purchasing power. [L, S, H, A, M]",
+      "p": {"a": 3.42, "b": 14.58}, "gamma": {"a": 3.9, "b": 371.1}, "omega": {"a": 3.675, "b": 746.325}
+    },
+    {
+      "district": "Saakow",
+      "reasoning": "Juba farming and inland livestock support ordinary-month food access, but insecure roads and dispersed settlements make referral and food purchases difficult for households dependent on wages. Floods and low river flows interrupt farming at different times, and constrained trade leaves affected households with few affordable substitutes. [L, S, H, A]",
+      "p": {"a": 3.42, "b": 14.58}, "gamma": {"a": 3.9, "b": 371.1}, "omega": {"a": 3.9, "b": 746.1}
+    },
+    {
+      "district": "Sablaale",
+      "reasoning": "Gravity-irrigated crops and livestock provide food and work, but land-poor families rely on purchases and insecure rural transport to obtain food or reach referral care. Shabelle floods or damaged canals can cut work and harvests together, while pastoral earnings buffer only households with livestock. [L, S, H, A]",
+      "p": {"a": 3.78, "b": 14.22}, "gamma": {"a": 3.6, "b": 371.4}, "omega": {"a": 3.75, "b": 746.25}
+    },
+    {
+      "district": "Sheikh",
+      "reasoning": "West Golis livestock sustains milk and sales, and the Berbera–Burco corridor offers alternate suppliers and referral for households able to pay for travel. Dry-season pasture losses affect herders, but the transport corridor and other earnings can keep the effects from moving together across the district. [L, S, H, C]",
+      "p": {"a": 5.0, "b": 15.0}, "gamma": {"a": 2.88, "b": 397.12}, "omega": {"a": 2.72, "b": 797.28}
+    },
+    {
+      "district": "Taleex",
+      "reasoning": "Northern Inland herds provide milk and cash, but dispersed settlements and reliance on purchased staples make water, food, and referral costly for families with little stock. Dry seasons can raise water expenses while milk declines; herd movement buffers families that can move and still retain access to buyers. [L, S, H]",
+      "p": {"a": 3.78, "b": 14.22}, "gamma": {"a": 3.375, "b": 371.625}, "omega": {"a": 3.45, "b": 746.55}
+    },
+    {
+      "district": "Tayeeglow",
+      "reasoning": "Rainfed crop and herd income provide some own food, but poor households have few alternatives when insecure roads limit grain supply or referral. A poor Gu or Deyr can reduce sorghum stocks and farm wages together, a mechanism consistent with documented departures from the district toward Baydhaba. [L, S, H, A, M]",
+      "p": {"a": 3.42, "b": 14.58}, "gamma": {"a": 3.9, "b": 371.1}, "omega": {"a": 3.825, "b": 746.175}
+    },
+    {
+      "district": "Waajid",
+      "reasoning": "Rainfed farming and herding provide some food, but persistent corridor restrictions make supplies and onward referral costly; they do not establish that local care is absent. Interruptions to goods transport can amplify lean-season wage and food shortages, and households with cash or stock are better able to withstand them. [L, S, H, A, M]",
+      "p": {"a": 3.6, "b": 16.4}, "gamma": {"a": 4.2, "b": 395.8}, "omega": {"a": 4.08, "b": 795.92}
+    },
+    {
+      "district": "Wanla Weyn",
+      "reasoning": "Crop and livestock production and a corridor market provide food and sales, with referral toward larger centers possible when roads are open and transport is affordable. Poor rains can reduce crop output and rural work at once, and road interruptions can compound that loss despite access to traders in ordinary months. [L, S, H, A]",
+      "p": {"a": 4.6, "b": 15.4}, "gamma": {"a": 3.52, "b": 396.48}, "omega": {"a": 3.76, "b": 796.24}
+    },
+    {
+      "district": "Xarardheere",
+      "reasoning": "Cowpeas, herds, and fishing offer sources of food and cash, but remote or insecure connections make staple purchases and referral difficult when a household's usual source fails. Failed rains can reduce field work and milk together inland; coastal income provides a partial buffer, not a district-wide substitute. [L, S, H, A]",
+      "p": {"a": 3.42, "b": 14.58}, "gamma": {"a": 3.75, "b": 371.25}, "omega": {"a": 3.675, "b": 746.325}
+    },
+    {
+      "district": "Xudun",
+      "reasoning": "Plateau herds supply milk and sale income, but small-herd families depend on traded grain, and long journeys limit access to higher-level care. Water and milk commonly move in opposite directions in dry months, with rising water costs and falling milk availability partly offset by mobility and animal sales. [L, S, H]",
+      "p": {"a": 3.87, "b": 14.13}, "gamma": {"a": 3.3375, "b": 371.6625}, "omega": {"a": 3.45, "b": 746.55}
+    },
+    {
+      "district": "Xudur",
+      "reasoning": "Town maternal and child services provide a local recovery pathway, but longstanding road restrictions impede referral and supplies, and displaced households have limited own production and earnings. The blockade's persistent cost raises ordinary-month vulnerability; further road interruptions during poor harvest and wage months are what raise expected variability. [L, S, H, A, D, M]",
+      "p": {"a": 3.8, "b": 16.2}, "gamma": {"a": 4.32, "b": 395.68}, "omega": {"a": 4.0, "b": 796.0}
+    },
+    {
+      "district": "Zeylac",
+      "reasoning": "Guban herds and trade with Djibouti supply income and staples, but costly water, limited alternative routes, and long referrals constrain poorer and more remote households. Dry-season water stress or border disruptions can reduce purchasing power for many households, though trade continues to buffer local production losses when the route stays open. [L, S, H]",
+      "p": {"a": 3.96, "b": 14.04}, "gamma": {"a": 3.225, "b": 371.775}, "omega": {"a": 3.375, "b": 746.625}
+    }
+  ]
+}

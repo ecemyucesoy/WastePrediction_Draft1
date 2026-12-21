@@ -1,0 +1,22 @@
+{
+  "candidate": 2,
+  "stop_reason": "3 revisions without improvement",
+  "sd_score": 96.6502007505941,
+  "sd_hidden": 55.6313573834889,
+  "eval_dirs": ["runs/pilot/evals/iter_001", "runs/pilot/evals/final_cand002_rep01"],
+  "starting_dirs": ["runs/pilot/evals/calib_01", "runs/pilot/evals/calib_02", "runs/pilot/evals/calib_03", "runs/pilot/evals/final_cand001_rep01"],
+  "finalists": [
+    {
+      "candidate": 1,
+      "mean_hidden_misfit": 1287.9741690523,
+      "penalty": 9570.900390625,
+      "runs": 4
+    },
+    {
+      "candidate": 2,
+      "mean_hidden_misfit": 1349.16515758157,
+      "penalty": 8639.3115234375,
+      "runs": 2
+    }
+  ]
+}

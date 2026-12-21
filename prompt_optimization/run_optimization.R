@@ -1,126 +1,167 @@
 # =============================================================================
-# run_optimization.R  -  the training loop. Run with:  Rscript run_optimization.R
-# If it stops (crash, lost connection, you press Ctrl-C), run it again: it
-# resumes from the last saved state in OUT_DIR/state.rds.
-# It only ever reads periods 1..N_TRAIN. The test periods are never loaded.
+# run_optimization.R  -  the search. Run check_setup.R first.
+# If it stops for any reason, run it again: finished calls are not repeated.
+#
+# Misfit M      : -sum over the 74 districts of the log marginal likelihood (bridge sampling).
+# Noise         : sigma = SD of M over N_CALIB runs of the starting prompt.
+# Accept        : candidate x' (one run) replaces the incumbent x (n runs) if
+#                 M(x') < mean(M(x)) - 2 * sigma * sqrt(1 + 1/n).
+# Stop          : PATIENCE rejections in a row, T_MAX revisions, or budget.
+# Final choice  : x0 (starting prompt) against x_hat (last accepted prompt, re-run N_FINAL_REPS times).
 # =============================================================================
+source("config.R"); source("functions.R"); source("scoring.R"); source("llm.R")
 
-source("config.R")
-source("functions.R")
-
+ctx <- setup_context()
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
-state_file <- file.path(OUT_DIR, "state.rds")
-ctx <- setup_context(max_period = N_TRAIN)
-message(sprintf("%d districts; %d training transitions; tokenizer V = %d (%.2f nats per token)",
-                length(ctx$districts), sum(sapply(ctx$transitions, nrow)),
-                ctx$tok$V, log(ctx$tok$V + 1)))
+template0 <- read_text(PROMPT_FILE)
+allowed_numbers <- unique(numbers_in(paste(unlist(get_blocks(template0)), collapse = "\n")))
+get_stan_model()
 
-METRIC_COLS <- c(paste0("onestep_", c("RMSE", "MAE", "MAD", "MAPE", "CRPS", "wRMSE_pop",
-                                       "bias_pred_over_obs", "mean_log_pred")),
-                 paste0("fit_", c("RMSE", "MAE", "MAD", "MAPE", "CRPS", "wRMSE_pop", "bias_pred_over_obs")))
-history_row <- function(ev, accepted, change_summary, candidate_id) {
-  cbind(data.frame(label = ev$label, candidate_id = candidate_id, score = ev$score, misfit = ev$misfit,
-                   penalty = ev$penalty, n_tokens = ev$n_tokens, min_ess = ev$min_ess,
-                   accepted = accepted, change_summary = change_summary, stringsAsFactors = FALSE),
-        as.data.frame(ev[METRIC_COLS]))
+history <- NULL
+sigma <- NA_real_
+add_history <- function(ev, stage, candidate, accepted, change_summary, breadth = NA_real_) {
+  fs <- ev$fit_summary
+  row <- data.frame(label = ev$label, stage = stage, candidate = candidate, accepted = accepted,
+                    misfit = ev$misfit, n_words = ev$n_words, sigma = sigma, breadth = breadth,
+                    bridge_max_pct_error = fs$bridge_max_pct_error, max_rhat = fs$max_rhat,
+                    divergences = fs$divergences, minutes = fs$stan_minutes + fs$bridge_minutes + fs$elicit_minutes,
+                    change_summary = change_summary)
+  history <<- rbind(history, row)
+  write.csv(history, file.path(OUT_DIR, "history.csv"), row.names = FALSE)
 }
-save_state <- function(state) {
-  saveRDS(state, state_file)
-  write.csv(state$history, file.path(OUT_DIR, "history.csv"), row.names = FALSE)
-}
+mean_misfit <- function(cand) mean(vapply(cand$evals, `[[`, 0, "misfit"))
 
-# ---- STEP 1: noise calibration (starting prompt scored N_CALIB times) -------
-if (file.exists(state_file)) {
-  state <- readRDS(state_file)
-  message("Resuming from ", state_file, " (stage: ", state$stage, ")")
-} else {
-  template0 <- read_text(PROMPT_FILE)
-  calib <- lapply(seq_len(N_CALIB), function(r) evaluate_prompt(template0, sprintf("calib_%02d", r), ctx))
-  scores <- vapply(calib, function(e) e$score, numeric(1))
-  rep_i  <- which.min(abs(scores - mean(scores)))       # most typical run, used for diagnostics
-  state <- list(
-    stage = "loop", iter = 0, no_improve = 0,
-    sd_noise = sd(scores),
-    candidates = list(list(id = 1, template = template0, scores = scores,
-                           dirs = vapply(calib, function(e) e$dir, ""))),
-    incumbent_id = 1,
-    incumbent_eval = calib[[rep_i]],
-    history = do.call(rbind, lapply(calib, history_row, accepted = TRUE,
-                                    change_summary = "starting prompt", candidate_id = 1))
-  )
-  save_state(state)
-  message(sprintf("Calibration: mean score %.1f, SD %.2f", mean(scores), state$sd_noise))
-}
-
-# ---- STEP 2: revise -> evaluate -> accept or reject, until the stopping rule --
-while (state$stage == "loop") {
-  state$iter <- state$iter + 1
-  inc <- state$candidates[[state$incumbent_id]]
-  rev <- revise_prompt(inc$template, state$incumbent_eval, state$history, ctx,
-                       sprintf("iter_%03d", state$iter))
-  if (is.null(rev)) {
-    message("Reviser failed ", MAX_RETRIES, " times; counting this iteration as no improvement.")
-    state$no_improve <- state$no_improve + 1
-  } else {
-    ev <- evaluate_prompt(rev$template, sprintf("iter_%03d", state$iter), ctx)
-    # Accept only if better than the incumbent by more than 2 standard errors of
-    # the difference (one new run vs the mean of the incumbent's runs).
-    threshold <- 2 * state$sd_noise * sqrt(1 + 1 / length(inc$scores))
-    accepted  <- ev$score < mean(inc$scores) - threshold
-    new_id <- length(state$candidates) + 1
-    state$candidates[[new_id]] <- list(id = new_id, template = rev$template,
-                                       scores = ev$score, dirs = ev$dir)
-    state$history <- rbind(state$history, history_row(ev, accepted, rev$change_summary, new_id))
-    message(sprintf("    %s (needed < %.1f)", if (accepted) "ACCEPTED" else "rejected",
-                    mean(inc$scores) - threshold))
-    if (accepted) {
-      state$incumbent_id <- new_id; state$incumbent_eval <- ev; state$no_improve <- 0
-    } else {
-      state$no_improve <- state$no_improve + 1
+# ---- 0b. Reuse the elicitations of the starting prompt from the first search ------------------
+# Only the elicitation is copied (not result.rds): evaluate_prompt() re-scores it with the current
+# Stan settings and makes no LLM call. Their cost is booked as 0, so the budget counts new spending only.
+REUSE_FROM <- file.path("runs", paste0(STAGE, "_v2", suffix))
+if (!dir.exists(file.path(OUT_DIR, "evals", "calib_01")) && dir.exists(file.path(REUSE_FROM, "evals", "calib_01"))) {
+  keep <- c("elicited.rds", "priors.json", "raw_response.txt", "sources.txt", "prompt_with_markers.md", "prompt_sent.md")
+  old_ledger <- file.path(REUSE_FROM, "costs.csv")
+  old_costs <- if (file.exists(old_ledger)) read.csv(old_ledger, stringsAsFactors = FALSE) else NULL
+  for (r in seq_len(N_CALIB)) {
+    lab <- sprintf("calib_%02d", r)
+    from <- file.path(REUSE_FROM, "evals", lab); to <- file.path(OUT_DIR, "evals", lab)
+    dir.create(to, recursive = TRUE, showWarnings = FALSE)
+    for (f in keep) if (file.exists(file.path(from, f))) file.copy(file.path(from, f), file.path(to, f), overwrite = FALSE)
+    if (!is.null(old_costs)) {
+      row <- old_costs[old_costs$purpose == lab, , drop = FALSE]
+      if (nrow(row)) { row$purpose <- paste0(lab, " (reused)"); row$cost_usd <- 0; append_row(row, ledger_file()) }
     }
   }
-  if (state$no_improve >= PATIENCE || state$iter >= T_MAX) {
-    state$stage <- "final"
-    message("Stopping search after ", state$iter, " revisions (",
-            if (state$no_improve >= PATIENCE) "no improvement" else "reached T_MAX", ").")
-  }
-  save_state(state)
+  message("Reused the ", N_CALIB, " elicitations of the starting prompt from ", REUSE_FROM, " (cost booked as 0).")
 }
 
-# ---- STEP 3: re-score the best few prompts and pick the final one -------------
-if (state$stage == "final") {
-  if (is.null(state$final_ids)) {
-    means <- vapply(state$candidates, function(c) mean(c$scores), numeric(1))
-    state$final_ids <- order(means)[seq_len(min(N_FINAL_TOP, length(means)))]
-    state$final_done <- 0
-    save_state(state)
+# ---- 1. Noise: the starting prompt, repeated -----------------------------------
+calib <- lapply(seq_len(N_CALIB), function(r) evaluate_prompt(template0, sprintf("calib_%02d", r), ctx))
+sigma <- sd(vapply(calib, `[[`, 0, "misfit"))
+for (ev in calib) add_history(ev, "calibration", 1, TRUE, "starting prompt")
+message(sprintf("Noise between %d repeats of the starting prompt: sigma = %.1f nats", N_CALIB, sigma))
+
+# The reviser starts from the calibration run whose misfit is closest to the mean.
+m_calib <- vapply(calib, `[[`, 0, "misfit")
+typical <- calib[[which.min(abs(m_calib - mean(m_calib)))]]
+candidates <- list(list(id = 1, template = template0, evals = calib, accepted = TRUE, label = "starting"))
+incumbent <- 1; inc_eval <- typical; no_improve <- 0
+
+# ---- 2. Search ------------------------------------------------------------------
+# Before each revision: the budget left must cover the revision (reviser call + one elicitation)
+# and the N_FINAL_REPS final evaluations, using the mean cost so far.
+can_afford_another <- function() {
+  if (MODE == "dry_run") return(TRUE)
+  costs <- read.csv(ledger_file())
+  paid <- grepl("^(calib|iter|final)", costs$purpose) & !grepl("(reused)", costs$purpose, fixed = TRUE)
+  one <- mean(costs$cost_usd[paid])   # reused (free) rows must not lower the cost estimate
+  if (!is.finite(one)) {              # nothing paid yet (only reused rows): use the original cost of those elicitations
+    old <- file.path(REUSE_FROM, "costs.csv")
+    oc <- if (file.exists(old)) read.csv(old)$cost_usd[grepl("^calib", read.csv(old)$purpose)] else numeric(0)
+    one <- if (length(oc)) mean(oc) else 0
   }
-  jobs <- expand.grid(rep = seq_len(N_FINAL_REPS), k = seq_along(state$final_ids))
-  while (state$final_done < nrow(jobs)) {
-    j  <- state$final_done + 1
-    id <- state$final_ids[jobs$k[j]]
-    ev <- evaluate_prompt(state$candidates[[id]]$template,
-                          sprintf("final_cand%03d_rep%02d", id, jobs$rep[j]), ctx)
-    state$candidates[[id]]$scores <- c(state$candidates[[id]]$scores, ev$score)
-    state$candidates[[id]]$dirs   <- c(state$candidates[[id]]$dirs, ev$dir)
-    state$history <- rbind(state$history, history_row(ev, NA, "final re-scoring", id))
-    state$final_done <- j
-    save_state(state)
-  }
-  means <- vapply(state$final_ids, function(id) mean(state$candidates[[id]]$scores), numeric(1))
-  best  <- state$candidates[[state$final_ids[which.min(means)]]]
-  write_text(best$template, file.path(OUT_DIR, "final_prompt_with_markers.md"))
-  write_text(strip_markers(best$template), file.path(OUT_DIR, "final_prompt.md"))
-  write_json(list(candidate_id = best$id, mean_score = mean(best$scores), sd_score = sd(best$scores),
-                  n_runs = length(best$scores), eval_dirs = best$dirs,
-                  starting_prompt_dirs = state$candidates[[1]]$dirs,
-                  finalists = lapply(state$final_ids, function(id) list(
-                    candidate_id = id, mean_score = mean(state$candidates[[id]]$scores),
-                    n_runs = length(state$candidates[[id]]$scores)))),
-             file.path(OUT_DIR, "final_choice.json"), auto_unbox = TRUE, digits = NA, pretty = TRUE)
-  state$stage <- "finished"
-  save_state(state)
-  message(sprintf("Final prompt: candidate %d, mean score %.1f over %d runs. Saved in %s",
-                  best$id, mean(best$scores), length(best$scores), OUT_DIR))
+  rev <- costs$cost_usd[grepl("^reviser", costs$purpose)]
+  rev <- if (length(rev)) mean(rev) else 0
+  spent_usd() + rev + one * (1 + N_FINAL_REPS) <= BUDGET_USD
 }
-if (state$stage == "finished") message("Done. Next: Rscript evaluate_test.R")
+
+breadth_of <- function(cand_ev, inc_runs) {
+  base <- rowMeans(sapply(inc_runs, function(e) setNames(e$per_district$logml_d, e$per_district$district)))
+  delta <- setNames(cand_ev$per_district$logml_d, cand_ev$per_district$district)[names(base)] - base
+  if (sum(delta) > 0) sum(head(sort(delta, decreasing = TRUE), 5)) / sum(delta) else NA_real_
+}
+
+stop_reason <- sprintf("reached T_MAX = %d", T_MAX)
+for (it in seq_len(T_MAX)) {
+  label <- sprintf("iter_%03d", it)
+  done <- file.exists(file.path(OUT_DIR, "evals", label, "result.rds"))
+  if (!done && !can_afford_another()) { stop_reason <- "budget"; break }
+  inc <- candidates[[incumbent]]
+  rev <- revise_prompt(inc$template, inc_eval, inc$evals, history, ctx, label, allowed_numbers, sigma, candidates)
+  if (is.null(rev)) {
+    no_improve <- no_improve + 1
+  } else {
+    ev <- evaluate_prompt(rev$template, label, ctx)
+    n <- length(inc$evals)
+    needed <- mean_misfit(inc) - 2 * sigma * sqrt(1 + 1 / n)
+    accepted <- ev$misfit < needed
+    id <- length(candidates) + 1
+    breadth <- if (accepted) breadth_of(ev, inc$evals) else NA_real_
+    candidates[[id]] <- list(id = id, template = rev$template, evals = list(ev), accepted = accepted, label = label)
+    add_history(ev, "search", id, accepted, rev$change_summary, breadth)
+    message(sprintf("    %s (needed < %.1f)", if (accepted) "ACCEPTED" else "rejected", needed))
+    if (accepted) { incumbent <- id; inc_eval <- ev; no_improve <- 0 } else no_improve <- no_improve + 1
+  }
+  if (no_improve >= PATIENCE) { stop_reason <- sprintf("%d revisions without improvement", PATIENCE); break }
+}
+message("Search stopped: ", stop_reason)
+
+# ---- 3. Final choice (design step 8) -----------------------------------------------
+# x0 = the starting prompt with its N_CALIB runs; x_hat = the last accepted prompt.
+x0 <- candidates[[1]]
+x_hat <- if (incumbent == 1) NULL else candidates[[incumbent]]
+if (is.null(x_hat)) {
+  selected <- x0; decision <- "nothing accepted: starting prompt"
+  mean_hat <- NA_real_; delta <- NA_real_; fresh <- list()
+} else {
+  # Fresh runs only, for the mean of x_hat (the search run is selected-for and is not used).
+  fresh <- lapply(seq_len(N_FINAL_REPS), function(r) evaluate_prompt(x_hat$template, sprintf("final_rep%02d", r), ctx))
+  for (ev in fresh) add_history(ev, "final", x_hat$id, TRUE, "final re-scoring")
+  mean_hat <- mean(vapply(fresh, `[[`, 0, "misfit"))
+  delta <- 2 * sigma * sqrt(1 / N_FINAL_REPS + 1 / N_CALIB)
+  mean0 <- mean_misfit(x0)
+  if (mean_hat < mean0 - delta) {
+    selected <- x_hat; decision <- "x_hat clearly better than x0"
+  } else if (abs(mean_hat - mean0) <= delta) {
+    selected <- if (x_hat$evals[[1]]$n_words < x0$evals[[1]]$n_words) x_hat else x0
+    decision <- "tied within noise: the shorter prompt"
+  } else {
+    selected <- x0; decision <- "x0 better than x_hat"
+  }
+}
+mean0 <- mean_misfit(x0)
+w0 <- x0$evals[[1]]$n_words
+w_hat <- if (is.null(x_hat)) NA_real_ else x_hat$evals[[1]]$n_words
+
+# Complexity path: which prompt minimises mean(M) + lambda * words, for several lambdas (nats per word).
+lambdas <- c(0, 0.3, 1, 3)
+path <- lapply(lambdas, function(l) {
+  s0 <- mean0 + l * w0
+  s1 <- if (is.null(x_hat)) Inf else mean_hat + l * w_hat
+  list(lambda = l, score_x0 = s0, score_x_hat = if (is.null(x_hat)) NA else s1,
+       best = if (s1 < s0) "x_hat" else "x0")
+})
+
+write_text(selected$template, file.path(OUT_DIR, "final_prompt_with_markers.md"))
+write_text(strip_markers(selected$template), file.path(OUT_DIR, "final_prompt.md"))
+dirs_of <- function(c) vapply(c$evals, `[[`, "", "dir")
+write_json(list(selected = if ((selected$id == 1)) "x0" else "x_hat", decision = decision,
+                stop_reason = stop_reason, sigma = sigma, delta = delta,
+                mean_x0 = mean0, mean_x_hat_fresh_runs = mean_hat,
+                words_x0 = w0, words_x_hat = w_hat, words_selected = selected$evals[[1]]$n_words,
+                x_hat_search_label = if (is.null(x_hat)) NA else x_hat$label,
+                lambda_path = path,
+                # eval dirs: all runs of each prompt (used as a mixture of priors in report.R);
+                # for x_hat that is the search run plus the fresh runs
+                eval_dirs_x0 = dirs_of(x0),
+                eval_dirs_x_hat = if (is.null(x_hat)) list() else c(dirs_of(x_hat), vapply(fresh, `[[`, "", "dir")),
+                eval_dirs_selected = if ((selected$id == 1)) dirs_of(x0) else c(dirs_of(x_hat), vapply(fresh, `[[`, "", "dir"))),
+           file.path(OUT_DIR, "final_choice.json"), auto_unbox = TRUE, digits = NA, pretty = TRUE, na = "null")
+message(sprintf("Final prompt: %s (%s). Next: report.R", if ((selected$id == 1)) "the starting prompt" else "the last accepted prompt", decision))

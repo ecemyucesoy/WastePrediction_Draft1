@@ -1,0 +1,3 @@
+model_id,Model,scheme,fit_minutes,divergences,max_treedepth_hits,low_bfmi_chains,max_rhat,min_n_eff
+chatgpt_pooled,chatgpt_pooled,full,5.54,0,0,0,1.00212252619819,3049.091187970813
+chatgpt_pooled,chatgpt_pooled,llo2,7.82,0,0,0,1.0012415674966297,3610.39188750675
