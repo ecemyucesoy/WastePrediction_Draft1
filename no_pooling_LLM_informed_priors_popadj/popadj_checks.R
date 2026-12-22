@@ -16,7 +16,7 @@ local({
       "| kept rows with Pop_U5 missing (count left unadjusted):", sum(is.na(df_model$pop_factor)), "\n")
   print(as.data.frame(df_model[is.na(df_model$pop_factor), c("District", "Year", "Month", "Pop_U5", "SAM_raw", "SAM")]))
   # the original run's district-level output is only read
-  orig <- read.csv(file.path(dirname(PROJECT_DIR), "no_pooling_LLM_informed_priors", "outputs",
+  orig <- read.csv(file.path(dirname(PROJECT_DIR), "archive/non_popadj/no_pooling_LLM_informed_priors", "outputs",
                              "parameter_and_burden_summary_chatgpt_pooled.csv"), check.names = FALSE)
   stopifnot(nrow(df_model) == sum(!dropped), nrow(df_model) == nrow(orig) * sum(startsWith(names(orig), "burden_")),
             setequal(orig$District, unique(df_model$District)))

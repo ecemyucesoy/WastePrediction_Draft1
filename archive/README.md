@@ -4,6 +4,7 @@ Models and material that are not part of the two main folders.
 
 | Item | What it is |
 |---|---|
+| `non_popadj/` | The no-pooling and hierarchical model folders for the unadjusted data, superseded by the `_popadj` folders. Paths inside their scripts still point to the old locations. |
 | `archive_models_runner.R` | Runs the archived models through the Draft 1 pipeline (same data cleaning, LLO-2 / LLO-3 splits, Naive / HistAverage benchmarks, score and relative-score tables). |
 | `stan_models/` | The nine archived Stan models in the current Stan array syntax, with descriptive names (the models themselves are unchanged). |
 | `stan_models_original_syntax/` | The original files, untouched. |

@@ -1,20 +1,20 @@
 # Draft 1 -- SAM burden models for Somalia
 
-Three folders, each self-contained (R script, Stan files, data it needs, cache, outputs, plots).
+Two model folders (population-adjusted data), each with its R script, Stan files, cache, outputs and plots. The runs on the unadjusted data are in `archive/non_popadj/`.
 
 | Folder | What it is |
 |---|---|
-| `no_pooling_LLM_informed_priors/` | No pooling across districts; every district has its own Beta prior for p, gamma, omega elicited from an LLM (3 LLMs x 10 runs, plus pooled and tempered versions). Also holds the comparisons with the hierarchical model, the K = 1.6 benchmark and the slide figures. |
-| `hierarchical_weakly_informative_priors/` | Partial pooling across districts with weakly informative hyperpriors (monthly and daily model). No LLM information. |
-| `archive/` | Earlier models (constant-noise AR(1), risk-factor, Dirichlet, horseshoe), old outputs, old prior files, the old monolithic script, and `archive_models_runner.R`, which runs the archived models through the same pipeline. |
+| `no_pooling_LLM_informed_priors_popadj/` | No pooling across districts; every district has its own Beta prior for p, gamma, omega elicited from an LLM (3 LLMs x 10 runs, plus pooled and tempered versions). Also holds the comparisons with the hierarchical model, the K = 1.6 benchmark and the slide figures. |
+| `hierarchical_weakly_informative_priors_popadj/` | Partial pooling across districts with weakly informative hyperpriors (monthly and daily model). No LLM information. |
+| `archive/` | `non_popadj/` (the model folders for the unadjusted data), earlier models (constant-noise AR(1), risk-factor, Dirichlet, horseshoe), old outputs, old prior files, the old monolithic script, and `archive_models_runner.R`, which runs the archived models through the same pipeline. |
 
 ## Names
 
 | Old | New |
 |---|---|
-| `sam_theoretical_variance.stan` | `hierarchical_weakly_informative_priors/hierarchical_weakly_informative_priors_monthly.stan` |
-| `sam_theoretical_variance_daily.stan` | `hierarchical_weakly_informative_priors/hierarchical_weakly_informative_priors_daily.stan` |
-| `sam_theoretical_variance_informed_priors.stan` | `no_pooling_LLM_informed_priors/no_pooling_LLM_informed_priors_monthly.stan` |
+| `sam_theoretical_variance.stan` | `hierarchical_weakly_informative_priors_popadj/hierarchical_weakly_informative_priors_monthly.stan` |
+| `sam_theoretical_variance_daily.stan` | `hierarchical_weakly_informative_priors_popadj/hierarchical_weakly_informative_priors_daily.stan` |
+| `sam_theoretical_variance_informed_priors.stan` | `no_pooling_LLM_informed_priors_popadj/no_pooling_LLM_informed_priors_monthly.stan` |
 | `hierarchical_discrete_model.R` (one script for everything) | `no_pooling_LLM_informed_priors.R` and `hierarchical_weakly_informative_priors.R` |
 | model id / label `tv_base` | `hierarchical` |
 | `tv_<llm>_run<NN>`, `tv_<llm>_pooled` | `<llm>_run<NN>`, `<llm>_pooled` (tempered: `<llm>_pooled_t050`, `_t025`, `_t010`) |
@@ -30,7 +30,7 @@ The numbers did not change: the new scripts were run from the copied caches and 
 ## How the folders fit together
 
 * `no_pooling_LLM_informed_priors.R` **reads** the cached fits of the hierarchical model from
-  `../hierarchical_weakly_informative_priors/cache/` (it never refits or writes there). If that folder is missing,
+  `../hierarchical_weakly_informative_priors_popadj/cache_<pop_ref>/` (it never refits or writes there). If that folder is missing,
   the comparisons with the hierarchical model are skipped and everything else still runs.
 * Both folders use the same data, the same leave-last-2/3-out splits, the same benchmarks and the same scores,
   so their tables are directly comparable.
@@ -40,7 +40,7 @@ The numbers did not change: the new scripts were run from the copied caches and 
 ## Running
 
 Each script starts with a header explaining its settings. In short: fits are cached under `cache/<scheme>/` and
-skipped when present, so running a script from the top only refits what is missing. `RUN_MODELS` and `RUN_SCHEMES`
+skipped when present (`cache_<pop_ref>/` in the current folders), so running a script from the top only refits what is missing. `RUN_MODELS` and `RUN_SCHEMES`
 limit what is fitted in a session, `FORCE_REFIT <- TRUE` refits everything. Paths are set at the top of each script
 (`PROJECT_DIR`, `DATA_PATH`, `SHAPEFILE_PATH`).
 
@@ -57,6 +57,7 @@ The old project folder `Hierarchical model/` is untouched.
 
 ## Checks
 
+* The checks below were made on the folders now in `archive/non_popadj/`.
 * **Numbers unchanged.** `hierarchical_weakly_informative_priors.R` and `no_pooling_LLM_informed_priors.R` were run
   from the copied caches (no refitting) and every output table was compared with the old files (CV tables for all
   models, relative scores, per-model files, parameter summaries and CIs, burden comparison, chain stats, sensitivity

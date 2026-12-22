@@ -4,7 +4,7 @@
 # point, model, metric, value), printed tables, and one wide CSV per section (outputs/popadj_comparison_<section>.csv).
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr) })
 ADJ  <- "C:/Users/ecemy/OneDrive - INSEAD/Desktop/Waste prediction/Code/Draft 1/no_pooling_LLM_informed_priors_popadj"
-ORIG <- file.path(dirname(ADJ), "no_pooling_LLM_informed_priors")
+ORIG <- file.path(dirname(ADJ), "archive/non_popadj/no_pooling_LLM_informed_priors")
 DATA_PATH <- "C:/Users/ecemy/OneDrive - INSEAD/Desktop/Waste prediction/Datasets/Final_Clean_Dataset.csv"
 setwd(ADJ)
 options(width = 200)
