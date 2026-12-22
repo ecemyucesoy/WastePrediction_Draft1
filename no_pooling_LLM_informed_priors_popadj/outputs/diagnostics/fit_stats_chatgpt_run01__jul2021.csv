@@ -1,2 +1,2 @@
 model_id,Model,scheme,n_draws,fit_minutes,divergences,max_treedepth_hits,low_bfmi_chains,max_rhat,min_n_eff,elpd_loo,se_elpd_loo,p_loo,n_pareto_k_bad,elpd_note
-chatgpt_run01,chatgpt_run01,full,20000,8.5,0,0,0,1.001024553402813,5925.571444443779,-4526.182756521381,30.664226404745584,176.8977901357835,69,exploratory only: LOO assumes exchangeable data (not true for this AR model)
+chatgpt_run01,chatgpt_run01,full,20000,6.88,0,0,0,1.0013361319721936,3387.5413945658433,-4534.8451179484555,30.604656926203333,181.06704892812348,57,exploratory only: LOO assumes exchangeable data (not true for this AR model)

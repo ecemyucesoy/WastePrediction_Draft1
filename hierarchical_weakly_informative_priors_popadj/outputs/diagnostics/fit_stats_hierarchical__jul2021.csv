@@ -1,2 +1,2 @@
 model_id,Model,scheme,n_draws,fit_minutes,divergences,max_treedepth_hits,low_bfmi_chains,max_rhat,min_n_eff,elpd_loo,se_elpd_loo,p_loo,n_pareto_k_bad,elpd_note
-hierarchical,hierarchical,full,20000,6.02,2,0,0,1.0032657415408668,856.9697687566593,-4516.887630594391,29.13342445710403,152.06609870880365,49,exploratory only: LOO assumes exchangeable data (not true for this AR model)
+hierarchical,hierarchical,full,20000,10.04,0,0,0,1.0100643924394475,531.7971652802522,-4525.964547950543,29.04277062614091,153.59153106866881,50,exploratory only: LOO assumes exchangeable data (not true for this AR model)
